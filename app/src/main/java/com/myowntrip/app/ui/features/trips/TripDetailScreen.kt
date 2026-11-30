@@ -221,10 +221,21 @@ fun TripDetailScreen(
             onEntryClick = onWalletEntryClick,
             onArchiveEntry = archiveEntry,
             onUnarchiveEntry = unarchiveEntry,
+            // Sin diálogo: el documento desaparece al momento y el snackbar ofrece «Deshacer».
+            // Se borra de verdad cuando el snackbar se cierra sin pulsarlo (también si se sale del viaje).
             onDeleteEntry = { entryId ->
               viewModel.deleteWalletEntry(entryId)
               scope.launch {
-                snackbarHostState.showSnackbar("Documento eliminado")
+                var undone = false
+                try {
+                  undone = snackbarHostState.showSnackbar(
+                    message = "Documento eliminado",
+                    actionLabel = "Deshacer",
+                    duration = SnackbarDuration.Short,
+                  ) == SnackbarResult.ActionPerformed
+                } finally {
+                  if (undone) viewModel.undoDeleteWalletEntry(entryId) else viewModel.confirmDeleteWalletEntry(entryId)
+                }
               }
             },
             embeddedInTrip = true,

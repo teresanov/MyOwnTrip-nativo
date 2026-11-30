@@ -166,6 +166,7 @@ fun LiveSpecimen(
         "menu/static" -> MenuStatic(props)
         "date-time-pickers/playground" -> DatePickersPlayground(props)
         "date-time-pickers/anatomy" -> DatePickersAnatomy()
+        "patterns/delete-archive" -> DeleteArchivePattern(props)
         // Cualquier specimen del catálogo (button/sizes, icon-button/round…) se puede incrustar por su id.
         else -> Catalog.firstOrNull { it.id == id }?.content?.invoke() ?: Text("Specimen desconocido: $id")
       }
@@ -468,8 +469,8 @@ private fun DialogAnatomy(p: Map<String, String>) {
     onDismissRequest = {},
     modifier = Modifier.part("container"),
     icon = { Icon(MOTIcons.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.part("icon")) },
-    title = { Text("¿Eliminar «Lisboa 2026»?", Modifier.part("title")) },
-    text = { Text("Se borrarán sus documentos y gastos. No se puede deshacer.", Modifier.part("body")) },
+    title = { Text("¿Eliminar viaje?", Modifier.part("title")) },
+    text = { Text("Se borrarán todos los datos de «Lisboa 2026». Esta acción no se puede deshacer.", Modifier.part("body")) },
     confirmButton = { MOTTextButton(onClick = {}, modifier = Modifier.part("confirm")) { Text("Eliminar", color = MaterialTheme.colorScheme.error) } },
     dismissButton = { MOTTextButton(onClick = {}, modifier = Modifier.part("dismiss")) { Text("Cancelar") } },
   )
@@ -789,7 +790,7 @@ private fun TripHeroPlayground(p: Map<String, String>) {
  * El indicador del final es una copia del compacto de Wallet (WalletOfflineIndicator vive en la app).
  */
 @Composable
-private fun WalletLikeRow(
+internal fun WalletLikeRow(
   p: Map<String, String>,
   modifier: Modifier = Modifier,
   menu: (@Composable () -> Unit)? = null,
@@ -891,7 +892,7 @@ private fun SwipeRowPlayground(p: Map<String, String>) {
       itemNoun = "documento",
       onArchive = { archived = true; last = "Archivado. En la app, un snackbar ofrece deshacer." },
       onUnarchive = { archived = false; last = "Restaurado." },
-      onDeleteRequest = { last = "Eliminar: en la app se abre el diálogo de confirmación. No borra al soltar." },
+      onDeleteRequest = { last = "Eliminado. En la app, la fila desaparece y un snackbar ofrece deshacer." },
     ) { menuButton ->
       WalletLikeRow(p, menu = { menuButton(Modifier) })
     }

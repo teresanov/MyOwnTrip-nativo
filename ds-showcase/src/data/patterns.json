@@ -18,13 +18,55 @@
           "No usar <code>radio_button_checked</code> para marcar la opción activa de este menú."
         ]
       },
-      "components": ["Search bar", "Menu", "Filter chip (no se usa aquí)"],
-      "ref": "docs/design-system/patterns/home-filter-menu.md"
+      "components": [
+        "<a href=\"components/search-bar.html\">Search bar</a>",
+        "<a href=\"components/menu.html\">Menu</a>",
+        "Filter chip (no se usa aquí)"
+      ],
+      "ref": "docs/design-system/patterns/home-filter-menu.md",
+      "demo": {
+        "specimen": "search-bar/playground",
+        "height": 520,
+        "label": "Barra de búsqueda y menú de Home reales",
+        "hint": "Pulsa el botón de filtros del final de la barra: abre el menú real con sus dos grupos. Al elegir una opción, el menú se cierra."
+      }
+    },
+    {
+      "id": "delete-archive",
+      "name": "Eliminar y archivar",
+      "status": "in-review",
+      "problem": "Eliminar se puede hacer desde dos sitios: con un gesto rápido en una fila de la lista, donde es fácil equivocarse, o desde dentro del elemento, con un botón que hay que buscar a propósito. Quien elimina tiene que poder rectificar o, si no se puede, saberlo antes.",
+      "solution": "La regla depende de dónde se elimina. <strong>Desde una fila de una lista</strong> (deslizar o menú ⋮): ninguna acción pide confirmación; la fila sale de la lista al momento y un snackbar lo dice («Documento eliminado», ««IB 3254 · Madrid → Barcelona» archivado») con «Deshacer». El borrado definitivo, que se lleva el archivo del dispositivo, espera a que el snackbar se cierre sin pulsar «Deshacer». <strong>Desde dentro del elemento</strong> (Editar viaje, detalle de un documento, recuerdo del Diario): un diálogo pide confirmación y avisa de que no se puede deshacer; al confirmar, la pantalla se cierra.",
+      "demo": {
+        "specimen": "patterns/delete-archive",
+        "height": 300,
+        "label": "Eliminar y archivar un documento de Wallet, con los componentes reales",
+        "hint": "Es una fila real de Wallet. Deslízala hacia la izquierda para eliminar o hacia la derecha para archivar, o usa el menú ⋮. Pulsa «Deshacer» en el snackbar para recuperarla.",
+        "reset": true
+      },
+      "selection": {
+        "title": "Por qué cambia según el sitio",
+        "paragraphs": [
+          "En la fila, eliminar es un gesto rápido y el error es fácil: «Deshacer» lo arregla sin interrumpir. Dentro del elemento, eliminar es una decisión buscada y la pantalla se cierra al borrar: el aviso va antes, en el diálogo, y no un «Deshacer» en otra pantalla.",
+          "Los viajes de Home siguen la misma regla: «Viaje eliminado» y ««nombre del viaje» archivado», los dos con «Deshacer»; desde Editar viaje, el diálogo «¿Eliminar viaje?»."
+        ],
+        "donts": [
+          "No pedir confirmación con un diálogo al eliminar o archivar desde una fila: se puede deshacer.",
+          "No borrar de verdad mientras el snackbar sigue ofreciendo «Deshacer».",
+          "No ofrecer «Deshacer» en otra pantalla después de eliminar desde dentro del elemento."
+        ]
+      },
+      "components": [
+        "<a href=\"components/swipeable-list-row.html\">Swipeable list row</a>",
+        "<a href=\"components/list-item.html\">List item</a>",
+        "<a href=\"components/snackbar.html\">Snackbar</a>",
+        "<a href=\"components/basic-dialog.html\">Basic dialog</a>"
+      ],
+      "screens": "TripDetailScreen y TripListScreen (filas) · EditTripScreen, WalletDetailScreen y JournalDetailScreen (dentro del elemento)"
     }
   ],
   "pending": [
     "Formulario de gasto (campo + validación + guardar)",
-    "Confirmación destructiva (diálogo + snackbar con deshacer)",
     "Estado vacío de lista"
   ]
 }

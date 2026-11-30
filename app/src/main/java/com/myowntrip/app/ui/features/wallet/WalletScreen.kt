@@ -31,10 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,19 +98,6 @@ fun WalletScreen(
   isPastTrip: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
-  var entryPendingDelete by remember { mutableStateOf<WalletEntry?>(null) }
-
-  if (entryPendingDelete != null) {
-    WalletDeleteEntryDialog(
-      entryTitle = entryPendingDelete!!.title,
-      onDismiss = { entryPendingDelete = null },
-      onConfirmDelete = {
-        onDeleteEntry?.invoke(entryPendingDelete!!.id)
-        entryPendingDelete = null
-      },
-    )
-  }
-
   val activeCount = remember(entries) { entries.count { !it.isArchived } }
 
   if (!isPastTrip && activeCount == 0 && entries.isEmpty()) {
@@ -244,7 +228,7 @@ fun WalletScreen(
             onClick = { onEntryClick(entry.id) },
             onArchive = { onArchiveEntry(entry.id) },
             onUnarchive = { onUnarchiveEntry(entry.id) },
-            onDeleteRequest = { entryPendingDelete = entry },
+            onDeleteRequest = { onDeleteEntry?.invoke(entry.id) },
             showDivider = entry != visibleEntries.last(),
           )
         }

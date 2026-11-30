@@ -33,7 +33,7 @@ import com.myowntrip.app.ui.theme.motPart
 /**
  * Fila que se desliza para archivar (o restaurar, si [archived]) hacia la derecha y para eliminar
  * hacia la izquierda. El deslizamiento no completa la acción solo: avisa y la fila vuelve a su sitio
- * (eliminar pide confirmación fuera).
+ * (qué hace eliminar lo decide quien la usa; en la app, borra con «Deshacer» en un snackbar).
  *
  * Alternativas al gesto, siempre presentes:
  * - el botón de menú «⋮» ([content] recibe `menuButton` y lo coloca donde toque);

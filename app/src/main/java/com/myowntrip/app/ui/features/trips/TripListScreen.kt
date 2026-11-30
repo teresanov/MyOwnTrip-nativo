@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myowntrip.app.domain.model.Trip
-import com.myowntrip.app.ui.components.home.DeleteTripDialog
 import com.myowntrip.app.ui.components.home.HomeEmptyState
 import com.myowntrip.app.ui.components.home.HomeFabAddMode
 import com.myowntrip.app.ui.components.home.HomeFabAddSheet
@@ -76,7 +75,6 @@ fun TripListScreen(
   }
   var speedDialExpanded by remember { mutableStateOf(false) }
   var fabAddSheet by remember { mutableStateOf<HomeFabAddMode?>(null) }
-  var tripPendingDelete by remember { mutableStateOf<Trip?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
   val devWipe = rememberTripListDevWipe(viewModel, snackbarHostState, scope)
@@ -134,8 +132,22 @@ fun TripListScreen(
     )
   }
 
+  // Sin diálogo: el viaje desaparece al momento y el snackbar ofrece «Deshacer».
+  // Se borra de verdad cuando el snackbar se cierra sin pulsarlo (también si se sale de Home).
   val requestDelete: (String) -> Unit = { tripId ->
-    tripPendingDelete = uiState.trips.find { it.id == tripId }
+    viewModel.deleteTrip(tripId)
+    scope.launch {
+      var undone = false
+      try {
+        undone = snackbarHostState.showSnackbar(
+          message = "Viaje eliminado",
+          actionLabel = "Deshacer",
+          duration = SnackbarDuration.Short,
+        ) == SnackbarResult.ActionPerformed
+      } finally {
+        if (undone) viewModel.undoDeleteTrip(tripId) else viewModel.confirmDeleteTrip(tripId)
+      }
+    }
   }
 
   val archiveTrip: (String) -> Unit = { tripId ->
@@ -212,20 +224,6 @@ fun TripListScreen(
           .padding(bottom = MOTSpacing.screenContentBottomWithFab),
       )
     }
-  }
-
-  tripPendingDelete?.let { trip ->
-    DeleteTripDialog(
-      tripName = trip.name,
-      onDismiss = { tripPendingDelete = null },
-      onConfirmDelete = {
-        viewModel.deleteTrip(trip.id)
-        tripPendingDelete = null
-        scope.launch {
-          snackbarHostState.showSnackbar("Viaje eliminado")
-        }
-      },
-    )
   }
 }
 

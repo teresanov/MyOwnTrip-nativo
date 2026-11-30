@@ -27,7 +27,7 @@
       {
         "if": "Lista activa",
         "use": "archived = false",
-        "note": "Derecha Archivar · izquierda abre el diálogo de eliminar."
+        "note": "Derecha Archivar · izquierda Eliminar."
       },
       {
         "if": "Lista de archivados",
@@ -162,11 +162,11 @@
     "rows": [
       {
         "state": "Deslizar a la derecha",
-        "detail": "Archiva o restaura. En Wallet, un snackbar ofrece deshacer."
+        "detail": "Archiva o restaura. Un snackbar ofrece deshacer."
       },
       {
         "state": "Deslizar a la izquierda",
-        "detail": "Solo abre el diálogo de confirmación; nada se borra al soltar."
+        "detail": "Elimina. La fila desaparece y un snackbar ofrece deshacer; el borrado definitivo espera a que el snackbar se cierre."
       },
       {
         "state": "Botón ⋮",
@@ -204,7 +204,7 @@
   "productRules": {
     "dos": [
       "El menú ⋮ ofrece las mismas acciones que el deslizamiento.",
-      "Eliminar siempre pide confirmación en un diálogo."
+      "Eliminar y archivar ofrecen «Deshacer» en un snackbar; no piden confirmación."
     ],
     "donts": [
       "No hacer deslizables la TripHeroCard ni el carrusel «Próximos» de Wallet.",
@@ -250,7 +250,7 @@
         "name": "onDeleteRequest",
         "type": "() -> Unit",
         "default": "—",
-        "note": "Abre la confirmación; no borra."
+        "note": "Se llama al deslizar a la izquierda o al elegir Eliminar en el menú. Quien lo usa decide qué pasa: en la app, eliminar con «Deshacer»."
       },
       {
         "name": "content",
@@ -282,6 +282,10 @@
     {
       "date": "2026-11-27",
       "note": "Anatomía y medidas sobre el componente real: la fila en reposo y a medio deslizar hacia cada lado."
+    },
+    {
+      "date": "2026-11-30",
+      "note": "Eliminar ya no abre un diálogo: la fila sale de la lista y el snackbar ofrece «Deshacer», igual que archivar."
     }
   ]
 }

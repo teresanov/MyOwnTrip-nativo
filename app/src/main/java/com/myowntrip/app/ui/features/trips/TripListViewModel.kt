@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.myowntrip.app.BuildConfig
 import com.myowntrip.app.data.demo.PastTripsDemoLoader
 import com.myowntrip.app.data.repository.AppDataRepository
+import com.myowntrip.app.data.repository.PendingDeletions
 import com.myowntrip.app.data.repository.TripRepository
 import com.myowntrip.app.domain.cover.DestinationCoverRepository
 import com.myowntrip.app.domain.model.Trip
@@ -37,6 +38,7 @@ class TripListViewModel @Inject constructor(
   private val appDataRepository: AppDataRepository,
   private val destinationCoverRepository: DestinationCoverRepository,
   private val pastTripsDemoLoader: PastTripsDemoLoader,
+  private val pendingDeletions: PendingDeletions,
 ) : ViewModel() {
   private val controls = MutableStateFlow(
     TripListUiState(),
@@ -45,8 +47,9 @@ class TripListViewModel @Inject constructor(
   val uiState: StateFlow<TripListUiState> = combine(
     tripRepository.observeTrips(),
     controls,
-  ) { trips, state ->
-    state.copy(trips = trips)
+    pendingDeletions.hidden,
+  ) { trips, state, hidden ->
+    state.copy(trips = trips.filterNot { it.id in hidden })
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripListUiState())
 
   init {
@@ -121,11 +124,14 @@ class TripListViewModel @Inject constructor(
     }
   }
 
+  /** Oculta el viaje al momento; se borra de verdad en [confirmDeleteTrip] (sin «Deshacer»). */
   fun deleteTrip(tripId: String) {
-    viewModelScope.launch {
-      tripRepository.deleteTrip(tripId)
-    }
+    pendingDeletions.hide(tripId) { tripRepository.deleteTrip(tripId) }
   }
+
+  fun undoDeleteTrip(tripId: String) = pendingDeletions.undo(tripId)
+
+  fun confirmDeleteTrip(tripId: String) = pendingDeletions.commit(tripId)
 
   fun seedPastDemoTrips(onResult: (String) -> Unit) {
     if (!BuildConfig.DEBUG) return

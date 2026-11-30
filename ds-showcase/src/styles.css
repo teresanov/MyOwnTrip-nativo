@@ -627,6 +627,19 @@ pre {
   user-select: none;
 }
 
+/* Botón de la página (no de la app): reinicia una demo de patrón. */
+.playground-reset {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-panel);
+  color: inherit;
+  cursor: pointer;
+}
+.playground-reset:hover { background: var(--sc-panel-muted); }
+.playground-reset:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 .dialog-overlay {
   position: fixed;
   inset: 0;

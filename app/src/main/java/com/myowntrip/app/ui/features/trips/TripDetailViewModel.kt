@@ -7,6 +7,7 @@ import com.myowntrip.app.data.repository.ExpenseRepository
 import com.myowntrip.app.data.repository.ItineraryRepository
 import com.myowntrip.app.data.repository.JournalPageRepository
 import com.myowntrip.app.data.repository.JournalRepository
+import com.myowntrip.app.data.repository.PendingDeletions
 import com.myowntrip.app.data.repository.RestaurantRepository
 import com.myowntrip.app.data.repository.TripRepository
 import com.myowntrip.app.data.repository.WalletRepository
@@ -75,6 +76,7 @@ class TripDetailViewModel @Inject constructor(
   private val restaurantRepository: RestaurantRepository,
   private val itineraryRepository: ItineraryRepository,
   private val placeCoordinateResolver: PlaceCoordinateResolver,
+  private val pendingDeletions: PendingDeletions,
 ) : ViewModel() {
   private val tripId: String = checkNotNull(savedStateHandle["tripId"])
   val initialTab: TripDetailTab = TripDetailTab.fromRoute(savedStateHandle["tab"])
@@ -84,7 +86,9 @@ class TripDetailViewModel @Inject constructor(
 
   private val trip = tripRepository.observeTrip(tripId)
   private val days = tripRepository.observeDays(tripId)
-  private val wallet = walletRepository.observeByTrip(tripId)
+  private val wallet = combine(walletRepository.observeByTrip(tripId), pendingDeletions.hidden) { entries, hidden ->
+    entries.filterNot { it.id in hidden }
+  }
   private val planBlocks = itineraryRepository.observeByTrip(tripId)
   private val journalNotes = journalRepository.observeByTrip(tripId)
   private val journalPages = journalPageRepository.observeByTrip(tripId)
@@ -205,11 +209,14 @@ class TripDetailViewModel @Inject constructor(
     walletFilterPhase.value = phase
   }
 
+  /** Oculta el documento al momento; se borra de verdad en [confirmDeleteWalletEntry] (sin «Deshacer»). */
   fun deleteWalletEntry(entryId: String) {
-    viewModelScope.launch {
-      walletRepository.deleteEntry(entryId)
-    }
+    pendingDeletions.hide(entryId) { walletRepository.deleteEntry(entryId) }
   }
+
+  fun undoDeleteWalletEntry(entryId: String) = pendingDeletions.undo(entryId)
+
+  fun confirmDeleteWalletEntry(entryId: String) = pendingDeletions.commit(entryId)
 
   fun archiveWalletEntry(entryId: String, onArchived: (String) -> Unit) {
     viewModelScope.launch {

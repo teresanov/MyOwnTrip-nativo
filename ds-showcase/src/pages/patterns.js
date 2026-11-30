@@ -1,8 +1,25 @@
 import { initShowcasePage, setupToc } from "../lib/bootstrap.js";
 import { statusChip } from "../lib/bootstrap.js";
+import { bootLiveSpecimens, liveHostHtml, setLiveProps } from "../lib/live-specimen.js";
 import patterns from "../data/patterns.json";
 
 initShowcasePage("patterns");
+
+/** Ejemplo con los componentes reales de Compose: el flujo entero del patrón. */
+function demoHtml(p) {
+  const d = p.demo;
+  if (!d) return "";
+  return `
+      <h3 class="subsection-title">Ejemplo</h3>
+      <p class="section-lead"><span class="live-badge">Compose real</span> ${d.hint}</p>
+      <div class="playground__frame">
+        <div class="playground__canvas">${liveHostHtml(d.specimen, { theme: "light", run: 0 }, { height: d.height, label: d.label })}</div>
+        <div class="playground__controls">
+          ${d.reset ? `<button type="button" class="playground-reset" data-reset="${p.id}">Volver a empezar</button>` : ""}
+          <label class="playground-check"><input type="checkbox" data-dark="${p.id}" /><span>Tema oscuro</span></label>
+        </div>
+      </div>`;
+}
 
 document.getElementById("page-header").innerHTML = `
   <p class="page-header__eyebrow">Patrones</p>
@@ -14,12 +31,13 @@ document.getElementById("main").innerHTML = `
   ${patterns.patterns
     .map(
       (p) => `
-    <section class="section">
+    <section class="section" data-pattern="${p.id}">
       <h2 id="${p.id}">${p.name} ${statusChip(p.status)}</h2>
       <h3 class="subsection-title">Problema</h3>
       <p class="section-lead">${p.problem}</p>
       <h3 class="subsection-title">Solución</h3>
       <p class="section-lead">${p.solution}</p>
+      ${demoHtml(p)}
       ${
         p.selection
           ? `
@@ -34,7 +52,8 @@ document.getElementById("main").innerHTML = `
       }
       <h3 class="subsection-title">Componentes implicados</h3>
       <ul class="list-dos">${p.components.map((c) => `<li>${c}</li>`).join("")}</ul>
-      <p class="section-lead"><span class="header-meta">Detalle: <code>${p.ref}</code></span></p>
+      ${p.screens ? `<p class="section-lead"><span class="header-meta">En la app: <code>${p.screens}</code></span></p>` : ""}
+      ${p.ref ? `<p class="section-lead"><span class="header-meta">Detalle: <code>${p.ref}</code></span></p>` : ""}
     </section>`
     )
     .join("")}
@@ -49,4 +68,19 @@ document.getElementById("main").innerHTML = `
   </section>
 `;
 
+document.querySelectorAll("[data-pattern]").forEach((section) => {
+  const host = section.querySelector("[data-mot-specimen]");
+  if (!host) return;
+  const dark = section.querySelector("[data-dark]");
+  const reset = section.querySelector("[data-reset]");
+  let run = 0;
+  const sync = () => setLiveProps(host, { theme: dark.checked ? "dark" : "light", run });
+  dark.addEventListener("change", sync);
+  reset?.addEventListener("click", () => {
+    run += 1;
+    sync();
+  });
+});
+
+bootLiveSpecimens();
 setupToc();

@@ -19,7 +19,7 @@
     ],
     "whenNot": [
       {
-        "case": "Hay que confirmar una pérdida de datos o una eliminación",
+        "case": "Hay que confirmar una pérdida de datos que no se puede deshacer",
         "use": "Basic dialog",
         "href": "components/basic-dialog.html"
       },
@@ -177,7 +177,7 @@
       "Si el texto ocupa dos líneas, se usa la variante de dos líneas."
     ],
     "donts": [
-      "No usarlo en lugar de un diálogo de confirmación de Wallet.",
+      "No ofrecer «Deshacer» si la acción ya no se puede deshacer.",
       "No crear colores propios para sus estados."
     ]
   },
@@ -234,6 +234,10 @@
     {
       "date": "2026-11-26",
       "note": "Ejemplo, anatomía y medidas sobre el Snackbar real (Compose en WebAssembly)."
+    },
+    {
+      "date": "2026-11-30",
+      "note": "«Deshacer» también al eliminar desde una fila de Home o Wallet; el diálogo queda para lo que no se puede deshacer."
     }
   ],
   "anatomyDiagram": {
