@@ -1,6 +1,6 @@
 # MyOwnTrip · Design System — contexto para agentes
 
-> Generado el 2026-11-27 desde `ds-showcase/src/data/`. **No editar a mano:** los cambios se pierden en el siguiente build.
+> Generado el 2026-11-30 desde `ds-showcase/src/data/`. **No editar a mano:** los cambios se pierden en el siguiente build.
 > Fuente de verdad del comportamiento: el código de `designsystem/` y `app/`.
 
 ## Principios
@@ -496,6 +496,7 @@ MotSearchBar(
 ### Cuándo NO usarlo
 
 - Aviso de prioridad baja o media que no bloquea → Snackbar
+- Eliminar o archivar desde una fila de una lista → Snackbar con «Deshacer» (patrón Eliminar y archivar)
 - La persona tiene que rellenar campos, no solo confirmar → Quédate en la pantalla; no metas el formulario en el diálogo
 - Tres o más acciones, o «Más información» → Saca al usuario del diálogo y deja la tarea resuelta en la pantalla
 
@@ -564,7 +565,7 @@ AlertDialog(
 
 ### Cuándo NO usarlo
 
-- Hay que confirmar una pérdida de datos o una eliminación → Basic dialog
+- Hay que confirmar una pérdida de datos que no se puede deshacer → Basic dialog
 - Un campo del formulario no valida → Text field con isError + supporting text + icono
 
 ### Elegir variante
@@ -578,7 +579,7 @@ AlertDialog(
 - No lo uses para información crítica: ahí va un diálogo.
 - No añadas iconos ni botones Filled.
 - No apiles snackbars ni los pongas delante de la navegación.
-- No usarlo en lugar de un diálogo de confirmación de Wallet.
+- No ofrecer «Deshacer» si la acción ya no se puede deshacer.
 - No crear colores propios para sus estados.
 
 ### Accesibilidad
@@ -778,7 +779,7 @@ EyebrowLabel(
 
 ### Elegir variante
 
-- Lista activa → `archived = false` — Derecha Archivar · izquierda abre el diálogo de eliminar.
+- Lista activa → `archived = false` — Derecha Archivar · izquierda Eliminar.
 - Lista de archivados → `archived = true` — Derecha Restaurar · izquierda eliminar.
 
 ### Prohibido en este componente
