@@ -1,6 +1,6 @@
 # MyOwnTrip · Design System — contexto para agentes
 
-> Generado el 2026-11-30 desde `ds-showcase/src/data/`. **No editar a mano:** los cambios se pierden en el siguiente build.
+> Generado el 2026-12-01 desde `ds-showcase/src/data/`. **No editar a mano:** los cambios se pierden en el siguiente build.
 > Fuente de verdad del comportamiento: el código de `designsystem/` y `app/`.
 
 ## Principios
@@ -388,7 +388,7 @@ Row(
 
 - Acciones sobre un elemento (archivar, eliminar) → Menú de acciones de Material 3, como el ⋮ de la fila deslizable
 - Pocas opciones que conviene ver siempre → Filter chip
-- Elegir un valor dentro de un formulario → Campo desplegable (Text field con chevron)
+- Elegir un valor dentro de un formulario → Campo desplegable (patrón «Elegir de una lista»)
 
 ### Elegir variante
 

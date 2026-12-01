@@ -63,6 +63,117 @@
         "<a href=\"components/basic-dialog.html\">Basic dialog</a>"
       ],
       "screens": "TripDetailScreen y TripListScreen (filas) · EditTripScreen, WalletDetailScreen y JournalDetailScreen (dentro del elemento)"
+    },
+    {
+      "id": "pick-dates",
+      "name": "Elegir fechas",
+      "status": "in-review",
+      "problem": "La app pide fechas en dos sitios que no se parecen: un viaje necesita un rango, con inicio y fin; un documento de Wallet lleva una fecha y una hora sueltas, que pueden faltar y pueden ser pasadas.",
+      "solution": "Un campo enseña el valor y el icono del final abre el selector real; al pulsar «Aceptar», el campo se rellena. Las fechas del viaje, además, se pueden escribir.",
+      "demo": {
+        "specimen": "patterns/pick-dates",
+        "height": 640,
+        "label": "Elegir fechas con los campos y diálogos reales",
+        "hint": "Son los campos reales. Pulsa el icono del final para abrir el selector y elige; o, en las fechas del viaje, escribe una fecha y sal del campo para ver cómo se comprueba.",
+        "reset": true,
+        "choice": {
+          "prop": "flow",
+          "label": "Pantalla",
+          "options": [
+            {
+              "value": "trip",
+              "label": "Crear viaje"
+            },
+            {
+              "value": "wallet",
+              "label": "Añadir documento (Wallet)"
+            }
+          ]
+        }
+      },
+      "selection": {
+        "title": "Viaje y documento",
+        "paragraphs": [
+          "<strong>Fechas del viaje</strong> (Crear y Editar viaje): «Fecha inicio» y «Fecha fin» se escriben («dd/mm/aaaa») o se eligen en el calendario. Al salir de un campo se comprueba la fecha («Fecha no válida», «Fecha fuera del rango permitido»); si el fin va antes que el inicio, se ordenan solas. El calendario deja elegir desde hoy hasta dentro de dos años; a mano se acepta hasta diez. Al crear un viaje, empiezan hoy y duran una semana.",
+          "En Editar viaje, si las nuevas fechas acortan el viaje, un texto avisa bajo el campo: «Al acortar las fechas se eliminarán días del cuaderno y el contenido asociado a esos días.»",
+          "<strong>Fecha y hora de un documento</strong> (Wallet): campos separados, opcionales y vacíos al empezar («Sin fecha», «Ej. 20:00»). No se escriben: tocar el campo o su icono abre el calendario o el reloj. El calendario admite desde diez años atrás hasta diez en adelante."
+        ],
+        "donts": [
+          "No usar el selector de fechas del navegador o del sistema: no es el de la app."
+        ]
+      },
+      "components": [
+        "<a href=\"components/date-time-pickers.html\">Date &amp; time pickers</a>",
+        "<a href=\"components/text-field.html\">Text field</a>",
+        "<a href=\"components/icon-button.html\">Icon button</a>"
+      ],
+      "screens": "CreateTripScreen y EditTripScreen (fechas del viaje) · WalletFormScreen (fecha y hora de un documento)"
+    },
+    {
+      "id": "pick-from-list",
+      "name": "Elegir de una lista",
+      "status": "in-review",
+      "problem": "Algunas pantallas piden elegir un elemento de una lista corta que ya existe: el cuaderno al que va un documento o un recuerdo, o el día del plan en el que aparece un bloque.",
+      "solution": "Un campo de solo lectura enseña lo elegido y lleva un chevron al final. Al tocarlo, el menú se abre debajo y el chevron gira hacia arriba; al elegir una opción, el menú se cierra y el campo cambia.",
+      "demo": {
+        "specimen": "patterns/pick-from-list",
+        "height": 420,
+        "label": "Elegir de una lista con el campo y el menú reales",
+        "hint": "Es el campo real con su menú. Tócalo para abrir la lista y elige una opción.",
+        "reset": true,
+        "choice": {
+          "prop": "flow",
+          "label": "Pantalla",
+          "options": [
+            {
+              "value": "notebook",
+              "label": "Añadir desde Home (cuaderno)"
+            },
+            {
+              "value": "day",
+              "label": "Mover a otro día (día del plan)"
+            }
+          ]
+        }
+      },
+      "selection": {
+        "title": "Dónde aparece",
+        "paragraphs": [
+          "<strong>Cuaderno de viaje</strong> (Añadir documento o recuerdo desde Home): empieza con un cuaderno elegido. Cada opción lleva el nombre y, debajo, el destino; el destino del elegido aparece también bajo el campo. En el formulario de Wallet, el mismo campo se llama «Viaje», no enseña el destino y, si no hay ninguno elegido, dice «Selecciona un viaje».",
+          "<strong>Día del plan</strong> (Mover a otro día y Actualizar en el plan): solo aparece si el viaje tiene más de un día. El campo escribe el día con el nombre de la semana («Día 1 · viernes 20 nov») y las opciones, con el año («Día 1 · 20 nov 2026»). En la confirmación de Wallet, el campo «Día» dice solo «Día 1»."
+        ]
+      },
+      "components": [
+        "<a href=\"components/text-field.html\">Text field</a> con chevron al final"
+      ],
+      "screens": "HomeFabAddSheet y WalletFormScreen (cuaderno o viaje) · MoveBlockDayDialog, UpdateDocumentPlanSheet y WalletFormScreen (día)"
+    },
+    {
+      "id": "add-from-fab",
+      "name": "Añadir desde el FAB",
+      "status": "in-review",
+      "problem": "En Home y en el Diario hay varias cosas que añadir y un solo botón flotante. Las opciones tienen que estar a mano sin ocupar la pantalla.",
+      "solution": "El FAB abre un menú con las opciones y cambia el icono de Añadir a Cerrar; elegir una opción cierra el menú y abre lo que toca. En las demás pantallas hay una sola forma de añadir y el FAB la hace directamente.",
+      "demo": {
+        "specimen": "patterns/add-from-fab",
+        "height": 560,
+        "label": "Acciones rápidas de Home con los componentes reales",
+        "hint": "Son las acciones rápidas reales de Home. Pulsa el FAB para abrir el menú; «Documento» y «Recuerdo» abren la hoja para elegir cuaderno. En la app, «Nuevo viaje» y las opciones de la hoja abren otra pantalla; aquí solo cierran.",
+        "reset": true
+      },
+      "selection": {
+        "title": "Home y Diario",
+        "paragraphs": [
+          "<strong>Home</strong>: acciones rápidas «Nuevo viaje», «Recuerdo» y «Documento», cada una con su nombre al lado. Tocar fuera del menú lo cierra. «Nuevo viaje» abre Crear viaje. «Documento» y «Recuerdo» abren una hoja para elegir el cuaderno (ver <a href=\"#pick-from-list\">Elegir de una lista</a>) y cómo añadir: «Importar archivo» o «Entrada manual» para un documento, «Nota o foto» para un recuerdo. Si no hay ningún cuaderno, la hoja lo dice («Crea un cuaderno de viaje antes de añadir contenido.») y ofrece «Crear cuaderno».",
+          "<strong>Diario</strong> (pestaña Diario del viaje y diario del día): menú de FAB de Material 3 con «Foto», «Texto», «Voz», «Sticker» y «Boceto». Al abrirlo, el botón pasa de esquina redondeada a círculo. Está también en los viajes pasados. Todavía sin ejemplo: el menú de FAB de Material 3 no está en la versión para web que usan estas demos."
+        ]
+      },
+      "components": [
+        "<a href=\"components/fab.html\">FAB</a> (FAB, FAB menu y acciones rápidas de Home)",
+        "<a href=\"components/text-field.html\">Text field</a> con chevron, en la hoja de Home",
+        "<a href=\"components/list-item.html\">List item</a>, en la hoja de Home"
+      ],
+      "screens": "TripListScreen y HomeFabAddSheet (Home) · TripDetailScreen y DayHubScreen (Diario)"
     }
   ],
   "pending": [

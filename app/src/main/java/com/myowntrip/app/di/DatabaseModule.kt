@@ -16,6 +16,10 @@ import com.myowntrip.app.data.local.MIGRATION_10_11
 import com.myowntrip.app.data.local.MIGRATION_11_12
 import com.myowntrip.app.data.local.MIGRATION_12_13
 import com.myowntrip.app.data.local.MIGRATION_13_14
+import com.myowntrip.app.data.local.MIGRATION_14_15
+import com.myowntrip.app.data.local.dao.PackingCheckDao
+import com.myowntrip.app.data.local.dao.PackingItemDao
+import com.myowntrip.app.data.local.dao.TripStopDao
 import com.myowntrip.app.data.local.dao.DayDao
 import com.myowntrip.app.data.local.dao.ExpenseDao
 import com.myowntrip.app.data.local.dao.ItineraryBlockDao
@@ -52,6 +56,7 @@ object DatabaseModule {
         MIGRATION_11_12,
         MIGRATION_12_13,
         MIGRATION_13_14,
+        MIGRATION_14_15,
       )
       .build()
 
@@ -63,4 +68,7 @@ object DatabaseModule {
   @Provides fun provideJournalPageDao(db: AppDatabase): JournalPageDao = db.journalPageDao()
   @Provides fun provideItineraryBlockDao(db: AppDatabase): ItineraryBlockDao = db.itineraryBlockDao()
   @Provides fun provideRestaurantDao(db: AppDatabase): RestaurantDao = db.restaurantDao()
+  @Provides fun provideTripStopDao(db: AppDatabase): TripStopDao = db.tripStopDao()
+  @Provides fun providePackingItemDao(db: AppDatabase): PackingItemDao = db.packingItemDao()
+  @Provides fun providePackingCheckDao(db: AppDatabase): PackingCheckDao = db.packingCheckDao()
 }

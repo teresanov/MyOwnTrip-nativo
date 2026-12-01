@@ -53,6 +53,10 @@
       {
         "label": "Icon button",
         "href": "components/icon-button.html"
+      },
+      {
+        "label": "Patrón: añadir desde el FAB",
+        "href": "patterns.html#add-from-fab"
       }
     ]
   },

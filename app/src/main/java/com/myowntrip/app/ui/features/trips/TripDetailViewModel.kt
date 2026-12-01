@@ -7,6 +7,7 @@ import com.myowntrip.app.data.repository.ExpenseRepository
 import com.myowntrip.app.data.repository.ItineraryRepository
 import com.myowntrip.app.data.repository.JournalPageRepository
 import com.myowntrip.app.data.repository.JournalRepository
+import com.myowntrip.app.data.repository.PackingRepository
 import com.myowntrip.app.data.repository.PendingDeletions
 import com.myowntrip.app.data.repository.RestaurantRepository
 import com.myowntrip.app.data.repository.TripRepository
@@ -17,8 +18,10 @@ import com.myowntrip.app.domain.model.Expense
 import com.myowntrip.app.domain.model.ItineraryBlock
 import com.myowntrip.app.domain.model.JournalNote
 import com.myowntrip.app.domain.model.JournalPage
+import com.myowntrip.app.domain.model.PackingRow
 import com.myowntrip.app.domain.model.Restaurant
 import com.myowntrip.app.domain.model.Trip
+import com.myowntrip.app.domain.model.TripStop
 import com.myowntrip.app.domain.model.WalletEntry
 import com.myowntrip.app.ui.features.journal.spread.AlbumPageUi
 import com.myowntrip.app.ui.features.journal.spread.CaptureTarget
@@ -31,6 +34,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,7 +62,8 @@ enum class TripDetailTab(val routeValue: String, val index: Int) {
   Plan("plan", 1),
   Journal("journal", 2),
   Expenses("expenses", 3),
-  Restaurants("restaurants", 4),
+  Packing("packing", 4),
+  Restaurants("restaurants", 5),
   ;
 
   companion object {
@@ -65,6 +72,7 @@ enum class TripDetailTab(val routeValue: String, val index: Int) {
   }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TripDetailViewModel @Inject constructor(
   savedStateHandle: SavedStateHandle,
@@ -75,6 +83,7 @@ class TripDetailViewModel @Inject constructor(
   expenseRepository: ExpenseRepository,
   private val restaurantRepository: RestaurantRepository,
   private val itineraryRepository: ItineraryRepository,
+  private val packingRepository: PackingRepository,
   private val placeCoordinateResolver: PlaceCoordinateResolver,
   private val pendingDeletions: PendingDeletions,
 ) : ViewModel() {
@@ -83,6 +92,9 @@ class TripDetailViewModel @Inject constructor(
 
   private val walletLinkDialog = MutableStateFlow(WalletLinkDialogState())
   private val walletFilterPhase = MutableStateFlow(WalletDocumentFilterPhase.Active)
+  private val selectedPackingStopId = MutableStateFlow<String?>(null)
+
+  private val tripStops = packingRepository.observeStops(tripId)
 
   private val trip = tripRepository.observeTrip(tripId)
   private val days = tripRepository.observeDays(tripId)
@@ -123,7 +135,40 @@ class TripDetailViewModel @Inject constructor(
     )
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripDetailUiState())
 
+  val packingUiState: StateFlow<PackingUiState> = combine(
+    tripStops,
+    selectedPackingStopId,
+  ) { stops, selected ->
+    selected?.takeIf { id -> stops.any { it.id == id } } ?: stops.firstOrNull()?.id
+  }.flatMapLatest { stopId ->
+    if (stopId == null) {
+      flowOf(PackingUiState())
+    } else {
+      combine(
+        tripStops,
+        packingRepository.observeRows(tripId, stopId),
+      ) { stops, rows ->
+        PackingUiState(stops = stops, selectedStopId = stopId, rows = rows)
+      }
+    }
+  }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PackingUiState())
+
   init {
+    viewModelScope.launch {
+      trip.collect { t ->
+        if (t != null) {
+          packingRepository.ensureStopsForTrip(t.id, t.destination)
+        }
+      }
+    }
+    viewModelScope.launch {
+      tripStops.collect { stops ->
+        val current = selectedPackingStopId.value
+        if (current == null || stops.none { it.id == current }) {
+          selectedPackingStopId.value = stops.firstOrNull()?.id
+        }
+      }
+    }
     // Reconciliador a nivel viaje: cualquier pieza sin hoja asignada (capturas o bocetos)
     // se pega a la hoja por defecto de su día. Evita piezas huérfanas sea cual sea la vía.
     viewModelScope.launch {
@@ -263,6 +308,37 @@ class TripDetailViewModel @Inject constructor(
     walletLinkDialog.update { it.copy(pendingEntryId = entryId) }
   }
 
+  fun selectPackingStop(stopId: String) {
+    selectedPackingStopId.value = stopId
+  }
+
+  fun togglePackingItem(itemId: String, checked: Boolean) {
+    val stopId = packingUiState.value.selectedStopId ?: return
+    viewModelScope.launch {
+      packingRepository.setChecked(stopId, itemId, checked)
+    }
+  }
+
+  fun addPackingItem(label: String) {
+    viewModelScope.launch {
+      packingRepository.addItem(tripId, label)
+    }
+  }
+
+  fun addTripStop(name: String) {
+    viewModelScope.launch {
+      val stopId = packingRepository.insertStop(tripId, name)
+      selectedPackingStopId.value = stopId
+    }
+  }
+
+  fun setAllPackingChecked(checked: Boolean) {
+    val stopId = packingUiState.value.selectedStopId ?: return
+    viewModelScope.launch {
+      packingRepository.setAllCheckedForStop(stopId, tripId, checked)
+    }
+  }
+
   fun confirmWalletLink() {
     val dialog = walletLinkDialog.value
     val blockId = dialog.blockId ?: return
@@ -288,3 +364,9 @@ class TripDetailViewModel @Inject constructor(
     val pendingEntryId: String? = null,
   )
 }
+
+data class PackingUiState(
+  val stops: List<TripStop> = emptyList(),
+  val selectedStopId: String? = null,
+  val rows: List<PackingRow> = emptyList(),
+)

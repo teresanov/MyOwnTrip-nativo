@@ -5,8 +5,11 @@ import com.myowntrip.app.data.local.entity.ExpenseEntity
 import com.myowntrip.app.data.local.entity.ItineraryBlockEntity
 import com.myowntrip.app.data.local.entity.JournalNoteEntity
 import com.myowntrip.app.data.local.entity.JournalPageEntity
+import com.myowntrip.app.data.local.entity.PackingCheckEntity
+import com.myowntrip.app.data.local.entity.PackingItemEntity
 import com.myowntrip.app.data.local.entity.RestaurantEntity
 import com.myowntrip.app.data.local.entity.TripEntity
+import com.myowntrip.app.data.local.entity.TripStopEntity
 import com.myowntrip.app.data.local.entity.WalletEntryEntity
 import com.myowntrip.app.domain.model.Day
 import com.myowntrip.app.domain.model.Expense
@@ -15,8 +18,11 @@ import com.myowntrip.app.domain.model.JournalNote
 import com.myowntrip.app.domain.model.JournalPage
 import com.myowntrip.app.domain.model.JournalPieceType
 import com.myowntrip.app.domain.model.JournalTextStyle
+import com.myowntrip.app.domain.model.PackingCheck
+import com.myowntrip.app.domain.model.PackingItem
 import com.myowntrip.app.domain.model.Restaurant
 import com.myowntrip.app.domain.model.Trip
+import com.myowntrip.app.domain.model.TripStop
 import com.myowntrip.app.domain.model.WalletEntry
 
 fun TripEntity.toDomain() = Trip(
@@ -213,6 +219,48 @@ fun RestaurantEntity.toDomain() = Restaurant(
   website = website,
   googleMapsUri = googleMapsUri,
   rating = rating,
+)
+
+fun TripStopEntity.toDomain() = TripStop(
+  id = id,
+  tripId = tripId,
+  name = name,
+  sortOrder = sortOrder,
+)
+
+fun TripStop.toEntity() = TripStopEntity(
+  id = id,
+  tripId = tripId,
+  name = name,
+  sortOrder = sortOrder,
+)
+
+fun PackingItemEntity.toDomain() = PackingItem(
+  id = id,
+  tripId = tripId,
+  label = label,
+  sortOrder = sortOrder,
+)
+
+fun PackingItem.toEntity() = PackingItemEntity(
+  id = id,
+  tripId = tripId,
+  label = label,
+  sortOrder = sortOrder,
+)
+
+fun PackingCheckEntity.toDomain() = PackingCheck(
+  tripStopId = tripStopId,
+  packingItemId = packingItemId,
+  isChecked = isChecked,
+  checkedAt = checkedAt,
+)
+
+fun PackingCheck.toEntity() = PackingCheckEntity(
+  tripStopId = tripStopId,
+  packingItemId = packingItemId,
+  isChecked = isChecked,
+  checkedAt = checkedAt,
 )
 
 fun Restaurant.toEntity() = RestaurantEntity(

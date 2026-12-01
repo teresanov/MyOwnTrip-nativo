@@ -201,3 +201,64 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
     db.execSQL("ALTER TABLE expenses ADD COLUMN walletEntryId TEXT")
   }
 }
+
+val MIGRATION_14_15 = object : Migration(14, 15) {
+  override fun migrate(db: SupportSQLiteDatabase) {
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS trip_stops (
+        id TEXT NOT NULL PRIMARY KEY,
+        tripId TEXT NOT NULL,
+        name TEXT NOT NULL,
+        sortOrder INTEGER NOT NULL,
+        FOREIGN KEY(tripId) REFERENCES trips(id) ON DELETE CASCADE
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_trip_stops_tripId ON trip_stops(tripId)")
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS packing_items (
+        id TEXT NOT NULL PRIMARY KEY,
+        tripId TEXT NOT NULL,
+        label TEXT NOT NULL,
+        sortOrder INTEGER NOT NULL,
+        FOREIGN KEY(tripId) REFERENCES trips(id) ON DELETE CASCADE
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_packing_items_tripId ON packing_items(tripId)")
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS packing_checks (
+        tripStopId TEXT NOT NULL,
+        packingItemId TEXT NOT NULL,
+        isChecked INTEGER NOT NULL DEFAULT 0,
+        checkedAt INTEGER,
+        PRIMARY KEY(tripStopId, packingItemId),
+        FOREIGN KEY(tripStopId) REFERENCES trip_stops(id) ON DELETE CASCADE,
+        FOREIGN KEY(packingItemId) REFERENCES packing_items(id) ON DELETE CASCADE
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_packing_checks_tripStopId ON packing_checks(tripStopId)")
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_packing_checks_packingItemId ON packing_checks(packingItemId)")
+
+  val cursor = db.query("SELECT id, destination FROM trips")
+    try {
+      val idIndex = cursor.getColumnIndex("id")
+      val destIndex = cursor.getColumnIndex("destination")
+      while (cursor.moveToNext()) {
+        val tripId = cursor.getString(idIndex)
+        val destination = cursor.getString(destIndex)?.trim().orEmpty().ifBlank { "Destino" }
+        val stopId = java.util.UUID.randomUUID().toString()
+        db.execSQL(
+          "INSERT INTO trip_stops (id, tripId, name, sortOrder) VALUES (?, ?, ?, 0)",
+          arrayOf(stopId, tripId, destination),
+        )
+      }
+    } finally {
+      cursor.close()
+    }
+  }
+}

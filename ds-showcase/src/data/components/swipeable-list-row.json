@@ -51,6 +51,10 @@
       {
         "label": "Icon button",
         "href": "components/icon-button.html"
+      },
+      {
+        "label": "Patrón: eliminar y archivar",
+        "href": "patterns.html#delete-archive"
       }
     ]
   },

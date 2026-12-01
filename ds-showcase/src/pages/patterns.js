@@ -9,12 +9,21 @@ initShowcasePage("patterns");
 function demoHtml(p) {
   const d = p.demo;
   if (!d) return "";
+  const c = d.choice;
+  const props = { theme: "light", run: 0, ...(c ? { [c.prop]: c.options[0].value } : {}) };
   return `
       <h3 class="subsection-title">Ejemplo</h3>
       <p class="section-lead"><span class="live-badge">Compose real</span> ${d.hint}</p>
       <div class="playground__frame">
-        <div class="playground__canvas">${liveHostHtml(d.specimen, { theme: "light", run: 0 }, { height: d.height, label: d.label })}</div>
+        <div class="playground__canvas">${liveHostHtml(d.specimen, props, { height: d.height, label: d.label })}</div>
         <div class="playground__controls">
+          ${
+            c
+              ? `<label class="control"><span>${c.label}</span>
+            <select data-choice="${c.prop}">${c.options.map((o) => `<option value="${o.value}">${o.label}</option>`).join("")}</select>
+          </label>`
+              : ""
+          }
           ${d.reset ? `<button type="button" class="playground-reset" data-reset="${p.id}">Volver a empezar</button>` : ""}
           <label class="playground-check"><input type="checkbox" data-dark="${p.id}" /><span>Tema oscuro</span></label>
         </div>
@@ -73,9 +82,12 @@ document.querySelectorAll("[data-pattern]").forEach((section) => {
   if (!host) return;
   const dark = section.querySelector("[data-dark]");
   const reset = section.querySelector("[data-reset]");
+  const choice = section.querySelector("[data-choice]");
   let run = 0;
-  const sync = () => setLiveProps(host, { theme: dark.checked ? "dark" : "light", run });
+  const sync = () =>
+    setLiveProps(host, { theme: dark.checked ? "dark" : "light", run, ...(choice ? { [choice.dataset.choice]: choice.value } : {}) });
   dark.addEventListener("change", sync);
+  choice?.addEventListener("change", sync);
   reset?.addEventListener("click", () => {
     run += 1;
     sync();

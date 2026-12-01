@@ -8,16 +8,22 @@ import com.myowntrip.app.data.local.dao.ExpenseDao
 import com.myowntrip.app.data.local.dao.ItineraryBlockDao
 import com.myowntrip.app.data.local.dao.JournalNoteDao
 import com.myowntrip.app.data.local.dao.JournalPageDao
+import com.myowntrip.app.data.local.dao.PackingCheckDao
+import com.myowntrip.app.data.local.dao.PackingItemDao
 import com.myowntrip.app.data.local.dao.RestaurantDao
 import com.myowntrip.app.data.local.dao.TripDao
+import com.myowntrip.app.data.local.dao.TripStopDao
 import com.myowntrip.app.data.local.dao.WalletEntryDao
 import com.myowntrip.app.data.local.entity.DayEntity
 import com.myowntrip.app.data.local.entity.ExpenseEntity
 import com.myowntrip.app.data.local.entity.ItineraryBlockEntity
 import com.myowntrip.app.data.local.entity.JournalNoteEntity
 import com.myowntrip.app.data.local.entity.JournalPageEntity
+import com.myowntrip.app.data.local.entity.PackingCheckEntity
+import com.myowntrip.app.data.local.entity.PackingItemEntity
 import com.myowntrip.app.data.local.entity.RestaurantEntity
 import com.myowntrip.app.data.local.entity.TripEntity
+import com.myowntrip.app.data.local.entity.TripStopEntity
 import com.myowntrip.app.data.local.entity.WalletEntryEntity
 
 @Database(
@@ -30,8 +36,11 @@ import com.myowntrip.app.data.local.entity.WalletEntryEntity
     JournalPageEntity::class,
     ItineraryBlockEntity::class,
     RestaurantEntity::class,
+    TripStopEntity::class,
+    PackingItemEntity::class,
+    PackingCheckEntity::class,
   ],
-  version = 14,
+  version = 15,
   exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -44,4 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
   abstract fun journalPageDao(): JournalPageDao
   abstract fun itineraryBlockDao(): ItineraryBlockDao
   abstract fun restaurantDao(): RestaurantDao
+  abstract fun tripStopDao(): TripStopDao
+  abstract fun packingItemDao(): PackingItemDao
+  abstract fun packingCheckDao(): PackingCheckDao
 }

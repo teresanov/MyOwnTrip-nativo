@@ -3,6 +3,7 @@ package com.myowntrip.app.data.repository
 import android.content.Context
 import com.myowntrip.app.data.local.dao.DayDao
 import com.myowntrip.app.data.local.dao.TripDao
+import com.myowntrip.app.data.repository.PackingRepository
 import com.myowntrip.app.data.local.toDomain
 import com.myowntrip.app.data.local.toEntity
 import com.myowntrip.app.domain.model.Day
@@ -22,6 +23,7 @@ class TripRepository @Inject constructor(
   @ApplicationContext private val context: Context,
   private val tripDao: TripDao,
   private val dayDao: DayDao,
+  private val packingRepository: PackingRepository,
 ) {
   fun observeTrips(): Flow<List<Trip>> =
     tripDao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -71,6 +73,7 @@ class TripRepository @Inject constructor(
     )
     tripDao.insert(trip.toEntity())
     generateDays(trip)
+    packingRepository.insertStop(tripId, destination, sortOrder = 0)
     return tripId
   }
 
@@ -90,6 +93,7 @@ class TripRepository @Inject constructor(
     )
     tripDao.insert(updated.toEntity())
     syncDays(updated)
+    packingRepository.syncSingleStopName(tripId, destination)
   }
 
   suspend fun deleteTrip(tripId: String) {

@@ -167,6 +167,9 @@ fun LiveSpecimen(
         "date-time-pickers/playground" -> DatePickersPlayground(props)
         "date-time-pickers/anatomy" -> DatePickersAnatomy()
         "patterns/delete-archive" -> DeleteArchivePattern(props)
+        "patterns/pick-dates" -> PickDatesPattern(props)
+        "patterns/pick-from-list" -> PickFromListPattern(props)
+        "patterns/add-from-fab" -> AddFromFabPattern(props)
         // Cualquier specimen del catálogo (button/sizes, icon-button/round…) se puede incrustar por su id.
         else -> Catalog.firstOrNull { it.id == id }?.content?.invoke() ?: Text("Specimen desconocido: $id")
       }

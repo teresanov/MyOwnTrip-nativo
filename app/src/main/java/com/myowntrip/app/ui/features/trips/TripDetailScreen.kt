@@ -53,6 +53,8 @@ import com.myowntrip.app.ui.features.journal.spread.SpreadCaptureViewModel
 import com.myowntrip.app.ui.features.restaurants.categoryLabel
 import com.myowntrip.app.ui.features.restaurants.statusLabel
 import com.myowntrip.app.ui.features.dayhub.WalletLinkDialog
+import com.myowntrip.app.ui.features.packing.AddPackingItemDialog
+import com.myowntrip.app.ui.features.packing.TripPackingTab
 import com.myowntrip.app.ui.features.wallet.WalletScreen
 import com.myowntrip.app.ui.features.wallet.previewWalletEntries
 import com.myowntrip.app.ui.features.wallet.previewWalletTrip
@@ -64,7 +66,7 @@ import com.myowntrip.app.ui.theme.MyOwnTripTheme
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private val tripDetailTabs = listOf("Wallet", "Plan", "Diario", "Gastos", "Sitios")
+private val tripDetailTabs = listOf("Wallet", "Plan", "Diario", "Gastos", "Equipaje", "Sitios")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,11 +89,14 @@ fun TripDetailScreen(
   viewModel: TripDetailViewModel = hiltViewModel(),
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val packingState by viewModel.packingUiState.collectAsStateWithLifecycle()
   val captureViewModel: SpreadCaptureViewModel = hiltViewModel()
   var tabIndex by rememberSaveable {
     mutableIntStateOf(viewModel.initialTab.index)
   }
   var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
+  var showAddPackingItem by remember { mutableStateOf(false) }
+  val packingTabIndex = TripDetailTab.Packing.index
   var activeAlbumPage by remember { mutableStateOf<AlbumPageUi?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -156,7 +161,11 @@ fun TripDetailScreen(
           onClick = onAddExpense,
           modifier = Modifier.semantics { contentDescription = "Añadir gasto" },
         ) { Icon(MOTIcons.Add, contentDescription = null) }
-        4 -> FloatingActionButton(
+        packingTabIndex -> FloatingActionButton(
+          onClick = { showAddPackingItem = true },
+          modifier = Modifier.semantics { contentDescription = "Añadir a la lista de equipaje" },
+        ) { Icon(MOTIcons.Add, contentDescription = null) }
+        TripDetailTab.Restaurants.index -> FloatingActionButton(
           onClick = onAddRestaurant,
           modifier = Modifier.semantics { contentDescription = "Añadir sitio" },
         ) { Icon(MOTIcons.Add, contentDescription = null) }
@@ -269,7 +278,16 @@ fun TripDetailScreen(
           expenses = state.expenses,
           onExpenseClick = onExpenseClick,
         )
-        4 -> RestaurantsTab(
+        packingTabIndex -> TripPackingTab(
+          stops = packingState.stops,
+          selectedStopId = packingState.selectedStopId,
+          rows = packingState.rows,
+          onSelectStop = viewModel::selectPackingStop,
+          onToggleItem = viewModel::togglePackingItem,
+          onMarkAll = viewModel::setAllPackingChecked,
+          onAddStop = viewModel::addTripStop,
+        )
+        TripDetailTab.Restaurants.index -> RestaurantsTab(
           restaurants = state.restaurants,
           onRestaurantClick = onRestaurantClick,
         )
@@ -308,6 +326,15 @@ fun TripDetailScreen(
       },
     )
   }
+
+  AddPackingItemDialog(
+    visible = showAddPackingItem,
+    onDismiss = { showAddPackingItem = false },
+    onConfirm = { label ->
+      showAddPackingItem = false
+      viewModel.addPackingItem(label)
+    },
+  )
 }
 
 @Composable

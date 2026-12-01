@@ -57,6 +57,10 @@
       {
         "label": "Basic dialog",
         "href": "components/basic-dialog.html"
+      },
+      {
+        "label": "Patrón: elegir fechas",
+        "href": "patterns.html#pick-dates"
       }
     ]
   },
@@ -116,7 +120,7 @@
     "<strong>Hoy</strong> — círculo con borde. El resto de días llevan un círculo del color de la superficie (surface)."
   ],
   "behavior": {
-    "lead": "Los campos de texto se pueden escribir; el icono del final abre el diálogo con el selector.",
+    "lead": "Las fechas del viaje se pueden escribir o elegir con el icono del final. La fecha y la hora de un documento no se escriben: tocar el campo o su icono abre el selector.",
     "rows": [
       {
         "state": "Teclado (rango)",
@@ -125,6 +129,10 @@
       {
         "state": "Calendario (rango)",
         "detail": "Un mes, con flechas para cambiar de mes. Desde hoy hasta dentro de 2 años. Sin la lista vertical de meses de Material 3."
+      },
+      {
+        "state": "Fecha (documento)",
+        "detail": "Calendario de un mes. Desde 10 años atrás hasta dentro de 10 años."
       },
       {
         "state": "Hora",
@@ -240,6 +248,10 @@
     {
       "date": "2026-11-27",
       "note": "Los campos y diálogos pasan al design system: ejemplo con el componente real, anatomía y medidas. Se retira MotTripDatePickerDialog, que ninguna pantalla usaba."
+    },
+    {
+      "date": "2026-12-01",
+      "note": "Corregido en la app: tocar el campo de fecha o de hora no abría el selector (solo lo abría el icono), y el calendario de fecha suelta salía recortado por la derecha. Enlace al patrón «Elegir fechas»."
     }
   ],
   "anatomyDiagram": {

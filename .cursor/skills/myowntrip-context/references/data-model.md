@@ -9,11 +9,25 @@
 |---|---|---|
 | id | String (UUID) | 🔑 |
 | name | String | |
-| destination | String | |
+| destination | String | Resumen para Home/portada (p. ej. varias ciudades unidas) |
 | startDate | LocalDate | |
 | endDate | LocalDate | |
 | coverPhoto | String? (URI) | |
 | createdAt | Long | |
+
+## TripStop
+| Campo | Tipo | |
+|---|---|---|
+| id | String (UUID) | 🔑 |
+| tripId | String | → Trip |
+| name | String | Ciudad o tramo |
+| sortOrder | Int | Orden en la ruta |
+
+## PackingItem / PackingCheck (equipaje)
+| Entidad | Campos clave | |
+|---|---|---|
+| **PackingItem** | id, tripId, label, sortOrder | Lista compartida del viaje (mismos ítems en cada parada) |
+| **PackingCheck** | tripStopId, packingItemId, isChecked, checkedAt? | Marca por parada (salir de Viena ≠ salir de Múnich) |
 
 ## Day
 | Campo | Tipo | |
@@ -101,7 +115,8 @@
 ---
 
 ## Relaciones principales
-- Trip → tiene muchos Day, WalletEntry, Restaurant, Expense
+- Trip → tiene muchos Day, TripStop, PackingItem, WalletEntry, Restaurant, Expense
+- TripStop → muchos PackingCheck (con PackingItem)
 - Day → tiene muchos JournalNote, Restaurant, Expense
 - JournalNote → tiene muchas Photo
 - WalletEntry → tiene muchas Photo

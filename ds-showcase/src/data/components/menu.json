@@ -29,8 +29,8 @@
       },
       {
         "case": "Elegir un valor dentro de un formulario",
-        "use": "Campo desplegable (Text field con chevron)",
-        "href": "components/text-field.html"
+        "use": "Campo desplegable (patrón «Elegir de una lista»)",
+        "href": "patterns.html#pick-from-list"
       }
     ],
     "chooseVariant": [

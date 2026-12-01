@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.myowntrip.app.ui.theme.MOTSpacing
 import com.myowntrip.app.ui.theme.MOTTextButton
@@ -213,17 +214,18 @@ fun MotDatePickerDialog(
     colors = colors,
   ) {
     Column(
+      // Sin relleno lateral: el DatePicker de Material 3 ya mide 360 dp, igual que el panel; un relleno lo recorta.
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = MOTSpacing.screenHorizontal)
         .padding(bottom = MOTSpacing.componentSm),
     ) {
       DatePicker(
         state = pickerState,
         modifier = Modifier.fillMaxWidth(),
         colors = colors,
-        title = { Text(supportingText) },
-        headline = { Text(headline) },
+        // Mismos márgenes que los títulos por defecto de Material 3 (con un título propio no los pone).
+        title = { Text(supportingText, Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)) },
+        headline = { Text(headline, Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp)) },
         showModeToggle = false,
       )
     }

@@ -1,6 +1,7 @@
 package com.myowntrip.app.ui.components.date
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -281,6 +283,13 @@ private fun MotPickerTextField(
   modifier: Modifier,
   icon: @Composable () -> Unit,
 ) {
+  // El campo de texto se queda los toques (foco), así que un clickable encima no llega a dispararse:
+  // se abre al soltar la pulsación que el propio campo registra.
+  val interactionSource = remember { MutableInteractionSource() }
+  val currentOnOpen by rememberUpdatedState(onOpen)
+  LaunchedEffect(interactionSource) {
+    interactionSource.interactions.collect { if (it is PressInteraction.Release) currentOnOpen() }
+  }
   OutlinedTextField(
     value = value,
     onValueChange = {},
@@ -290,8 +299,8 @@ private fun MotPickerTextField(
     placeholder = { Text(placeholder) },
     modifier = modifier
       .motPart("field")
-      .semantics { this.contentDescription = contentDescription }
-      .clickable(enabled = enabled, onClick = onOpen),
+      .semantics { this.contentDescription = contentDescription },
+    interactionSource = interactionSource,
     trailingIcon = {
       if (enabled) {
         MOTIconButton(onClick = onOpen, modifier = Modifier.motPart("trailingButton"), content = icon)
