@@ -174,6 +174,37 @@
         "<a href=\"components/list-item.html\">List item</a>, en la hoja de Home"
       ],
       "screens": "TripListScreen y HomeFabAddSheet (Home) · TripDetailScreen y DayHubScreen (Diario)"
+    },
+    {
+      "id": "trip-stops",
+      "name": "Destinos del viaje (multiparada)",
+      "status": "in-review",
+      "problem": "Un viaje puede recorrer varias ciudades (Viena, Salzburgo, Múnich). Hace falta definirlas al crear o editar el cuaderno, no solo desde el equipaje.",
+      "solution": "Bloque «Destinos del viaje»: un campo por parada, quitar parada, «Añadir destino» y línea de resumen con los nombres unidos. Al guardar, Home y el equipaje consumen la misma lista.",
+      "demo": {
+        "specimen": "patterns/trip-stops",
+        "height": 520,
+        "label": "Varias paradas como en Crear / Editar viaje",
+        "hint": "Edita las paradas o añade una cuarta. El resumen debajo muestra cómo se verá en Home.",
+        "reset": true
+      },
+      "selection": {
+        "title": "Crear y editar",
+        "paragraphs": [
+          "En <strong>Nuevo viaje</strong> y <strong>Editar viaje</strong> sustituyen al campo único «Destino». Mínimo una parada con nombre.",
+          "La portada del viaje y la búsqueda de Home usan el <strong>primer destino</strong>; el subtítulo del cuaderno muestra el resumen («Viena · Salzburgo · Múnich»).",
+          "El tab <strong>Equipaje</strong> agrupa la misma lista bajo cada ciudad (marcas independientes por parada); para cambiar la ruta, editar el viaje."
+        ],
+        "donts": [
+          "No añadir ciudades solo desde Equipaje: la ruta se define en crear/editar."
+        ]
+      },
+      "components": [
+        "<a href=\"components/text-field.html\">Text field</a>",
+        "<a href=\"components/icon-button.html\">Icon button</a>",
+        "<a href=\"components/button.html\">Button</a> (text «Añadir destino»)"
+      ],
+      "screens": "CreateTripScreen · EditTripScreen · TripPackingTab (solo lectura de paradas)"
     }
   ],
   "pending": [

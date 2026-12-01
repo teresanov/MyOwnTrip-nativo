@@ -67,6 +67,12 @@ Ejecutar diff automático:
 python3 .cursor/skills/myowntrip-ds-audit/scripts/diff-variables-kotlin.py
 ```
 
+Contraste WCAG (opcional, recomendado si cambian `Schemes/*` o Extended):
+
+```bash
+python3 .cursor/skills/myowntrip-ds-audit/scripts/audit_scheme_contrast.py
+```
+
 ### Paso 2 — Paridad Kotlin
 
 Verificar:

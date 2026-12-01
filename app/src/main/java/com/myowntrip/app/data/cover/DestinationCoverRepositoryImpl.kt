@@ -29,10 +29,28 @@ class DestinationCoverRepositoryImpl @Inject constructor(
     tripDao.updateCoverPhoto(tripId, localPath)
   }
 
+  override fun shouldRefreshCover(trip: Trip, searchCity: String): Boolean {
+    val trimmed = searchCity.trim()
+    if (trimmed.isEmpty()) return false
+    val canonical = fileStore.existingPath(DestinationCoverNormalizer.cacheKey(trimmed))
+    val current = trip.coverPhoto
+    if (current.isNullOrBlank()) return true
+    if (!File(current).isFile) return true
+    return current != canonical
+  }
+
   override suspend fun ensureCoversForTrips(trips: List<Trip>) {
     trips
-      .filter { trip -> trip.coverPhoto.isNullOrBlank() || !File(trip.coverPhoto).isFile }
-      .forEach { trip -> attachCoverToTrip(trip.id, trip.destination) }
+      .filter { trip ->
+        val city = com.myowntrip.app.ui.util.pickCoverDestination(emptyList(), trip.destination)
+          ?: trip.destination
+        shouldRefreshCover(trip, city)
+      }
+      .forEach { trip ->
+        val city = com.myowntrip.app.ui.util.pickCoverDestination(emptyList(), trip.destination)
+          ?: trip.destination
+        attachCoverToTrip(trip.id, city)
+      }
   }
 
   private suspend fun resolveLocalPath(destination: String): String? {

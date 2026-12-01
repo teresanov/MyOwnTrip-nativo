@@ -46,6 +46,7 @@ import com.myowntrip.app.ui.components.date.motToday
 import com.myowntrip.app.ui.components.home.HomeQuickAction
 import com.myowntrip.app.ui.components.home.HomeSpeedDial
 import com.myowntrip.app.ui.theme.MOTIcons
+import com.myowntrip.app.ui.components.trip.TripStopsEditor
 import com.myowntrip.app.ui.theme.MOTSpacing
 import com.myowntrip.app.ui.theme.MotExposedDropdownTrailingIcon
 import kotlinx.coroutines.launch
@@ -100,6 +101,37 @@ fun DeleteArchivePattern(p: Map<String, String>) {
       }
     }
     SnackbarHost(host, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+  }
+}
+
+/**
+ * Destinos del viaje (crear / editar): varias paradas con resumen «Viena · Salzburgo · Múnich».
+ * run: reinicia el estado del specimen.
+ */
+@Composable
+fun TripStopsPattern(p: Map<String, String>) {
+  val run = p["run"]
+  var stops by remember(run) { mutableStateOf(listOf("Viena", "Salzburgo", "Múnich")) }
+  Box(Modifier.fillMaxSize()) {
+    Column(
+      Modifier
+        .align(Alignment.TopCenter)
+        .width(PhoneWidth)
+        .padding(horizontal = MOTSpacing.screenHorizontal, vertical = MOTSpacing.layoutMd),
+    ) {
+      TripStopsEditor(
+        stops = stops,
+        onStopChange = { index, value ->
+          stops = stops.toMutableList().also { if (index in it.indices) it[index] = value }
+        },
+        onAddStop = { stops = stops + "" },
+        onRemoveStop = { index ->
+          if (stops.size > 1) stops = stops.toMutableList().also { it.removeAt(index) }
+        },
+        error = null,
+        enabled = true,
+      )
+    }
   }
 }
 

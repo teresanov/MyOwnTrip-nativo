@@ -64,11 +64,21 @@ class TripListViewModel @Inject constructor(
         .distinctUntilChanged()
         .collect { trips ->
           trips
-            .filter { trip -> trip.coverPhoto.isNullOrBlank() || !java.io.File(trip.coverPhoto).isFile }
+            .filter { trip ->
+              val city = com.myowntrip.app.ui.util.pickCoverDestination(
+                emptyList(),
+                trip.destination,
+              ) ?: trip.destination
+              destinationCoverRepository.shouldRefreshCover(trip, city)
+            }
             .forEach { trip ->
               launch {
                 runCatching {
-                  destinationCoverRepository.attachCoverToTrip(trip.id, trip.destination)
+                  val city = com.myowntrip.app.ui.util.pickCoverDestination(
+                    emptyList(),
+                    trip.destination,
+                  ) ?: trip.destination
+                  destinationCoverRepository.attachCoverToTrip(trip.id, city)
                 }
               }
             }

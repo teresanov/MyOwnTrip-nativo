@@ -8,6 +8,7 @@ import com.myowntrip.app.data.local.toDomain
 import com.myowntrip.app.data.local.toEntity
 import com.myowntrip.app.domain.model.Day
 import com.myowntrip.app.domain.model.Trip
+import com.myowntrip.app.ui.util.formatTripDestinationDisplay
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -58,10 +59,13 @@ class TripRepository @Inject constructor(
 
   suspend fun createTrip(
     name: String,
-    destination: String,
+    stopNames: List<String>,
     startDate: java.time.LocalDate,
     endDate: java.time.LocalDate,
   ): String {
+    val destinations = stopNames.map { it.trim() }.filter { it.isNotEmpty() }
+    require(destinations.isNotEmpty())
+    val destination = formatTripDestinationDisplay(destinations)
     val tripId = UUID.randomUUID().toString()
     val trip = Trip(
       id = tripId,
@@ -73,27 +77,30 @@ class TripRepository @Inject constructor(
     )
     tripDao.insert(trip.toEntity())
     generateDays(trip)
-    packingRepository.insertStop(tripId, destination, sortOrder = 0)
+    packingRepository.syncStops(tripId, destinations)
     return tripId
   }
 
   suspend fun updateTrip(
     tripId: String,
     name: String,
-    destination: String,
+    stopNames: List<String>,
     startDate: LocalDate,
     endDate: LocalDate,
   ) {
+    val destinations = stopNames.map { it.trim() }.filter { it.isNotEmpty() }
+    require(destinations.isNotEmpty())
+    val destination = formatTripDestinationDisplay(destinations)
     val existing = tripDao.getById(tripId)?.toDomain() ?: return
     val updated = existing.copy(
       name = name.trim(),
-      destination = destination.trim(),
+      destination = destination,
       startDate = startDate,
       endDate = endDate,
     )
     tripDao.insert(updated.toEntity())
     syncDays(updated)
-    packingRepository.syncSingleStopName(tripId, destination)
+    packingRepository.syncStops(tripId, destinations)
   }
 
   suspend fun deleteTrip(tripId: String) {

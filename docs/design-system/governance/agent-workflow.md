@@ -32,7 +32,8 @@ Pasos comunes al cerrar:
 2. `python scripts/export_figma_variables_json.py` (o MCP + `--input`)  
 3. Espejo Kotlin si aplica (`MOTSpacing`, `Color.kt`, …)  
 4. `python .cursor/skills/myowntrip-ds-audit/scripts/diff-variables-kotlin.py` para color  
-5. **Append** [`parity-log.md`](../parity-log.md)
+5. Opcional: `python .cursor/skills/myowntrip-ds-audit/scripts/audit_scheme_contrast.py` tras cambiar `Schemes/*`  
+6. **Append** [`parity-log.md`](../parity-log.md)
 
 Detalle spacing: [`spacing.md`](../spacing.md). Color: [`color.md`](../color.md).
 

@@ -29,7 +29,12 @@ class AppDataRepositoryTest {
     db = Room.databaseBuilder(context, AppDatabase::class.java, "clear-all-test.db")
       .allowMainThreadQueries()
       .build()
-    tripRepository = TripRepository(context, db.tripDao(), db.dayDao())
+    val packingRepository = PackingRepository(
+      db.tripStopDao(),
+      db.packingItemDao(),
+      db.packingCheckDao(),
+    )
+    tripRepository = TripRepository(context, db.tripDao(), db.dayDao(), packingRepository)
     appDataRepository = AppDataRepository(context, db)
   }
 
@@ -43,7 +48,7 @@ class AppDataRepositoryTest {
   fun clearAllUserData_removesTripsAndLocalTripFiles() = runTest {
     val tripId = tripRepository.createTrip(
       name = "Test",
-      destination = "Madrid",
+      stopNames = listOf("Madrid"),
       startDate = LocalDate.of(2026, 6, 1),
       endDate = LocalDate.of(2026, 6, 2),
     )

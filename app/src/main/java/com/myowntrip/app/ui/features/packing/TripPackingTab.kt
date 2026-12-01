@@ -2,8 +2,6 @@ package com.myowntrip.app.ui.features.packing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,27 +26,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.myowntrip.app.domain.model.PackingItem
 import com.myowntrip.app.domain.model.PackingRow
+import com.myowntrip.app.domain.model.PackingSection
 import com.myowntrip.app.domain.model.TripStop
 import com.myowntrip.app.ui.theme.MOTTonalButton
 import com.myowntrip.app.ui.theme.MOTSpacing
 import com.myowntrip.app.ui.theme.MyOwnTripTheme
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TripPackingTab(
-  stops: List<TripStop>,
-  selectedStopId: String?,
-  rows: List<PackingRow>,
-  onSelectStop: (String) -> Unit,
-  onToggleItem: (String, Boolean) -> Unit,
-  onMarkAll: (Boolean) -> Unit,
-  onAddStop: (String) -> Unit,
+  sections: List<PackingSection>,
+  onToggleItem: (stopId: String, itemId: String, checked: Boolean) -> Unit,
+  onMarkAllForStop: (stopId: String, checked: Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val checkedCount = rows.count { it.isChecked }
-  val totalCount = rows.size
-  var showAddStopDialog by remember { mutableStateOf(false) }
+  val hasItems = sections.any { it.rows.isNotEmpty() }
 
   Column(
     modifier = modifier
@@ -56,55 +49,12 @@ fun TripPackingTab(
       .padding(horizontal = MOTSpacing.screenHorizontal),
   ) {
     Text(
-      text = "Antes de salir de cada ciudad",
+      text = "Misma lista en todas las paradas; marca lo que llevas al salir de cada ciudad.",
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(top = MOTSpacing.layoutMd),
+      modifier = Modifier.padding(top = MOTSpacing.layoutMd, bottom = MOTSpacing.componentSm),
     )
-    if (stops.isNotEmpty()) {
-      FlowRow(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(top = MOTSpacing.componentSm),
-        horizontalArrangement = Arrangement.spacedBy(MOTSpacing.componentXs),
-        verticalArrangement = Arrangement.spacedBy(MOTSpacing.componentXs),
-      ) {
-        stops.forEach { stop ->
-          val selected = stop.id == selectedStopId
-          FilterChip(
-            selected = selected,
-            onClick = { onSelectStop(stop.id) },
-            label = { Text(stop.name) },
-            modifier = Modifier.semantics {
-              contentDescription = if (selected) {
-                "Parada ${stop.name}, seleccionada"
-              } else {
-                "Parada ${stop.name}"
-              }
-            },
-          )
-        }
-        FilterChip(
-          selected = false,
-          onClick = { showAddStopDialog = true },
-          label = { Text("Añadir parada") },
-        )
-      }
-    }
-  if (totalCount > 0) {
-      Text(
-        text = "$checkedCount de $totalCount listos",
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = MOTSpacing.layoutMd, bottom = MOTSpacing.componentSm),
-      )
-      MOTTonalButton(
-        onClick = { onMarkAll(checkedCount < totalCount) },
-        modifier = Modifier.padding(bottom = MOTSpacing.componentSm),
-      ) {
-        Text(if (checkedCount < totalCount) "Marcar todo" else "Desmarcar todo")
-      }
-    }
-    if (rows.isEmpty()) {
+    if (sections.isEmpty()) {
       Column(
         modifier = Modifier
           .fillMaxSize()
@@ -112,11 +62,20 @@ fun TripPackingTab(
         verticalArrangement = Arrangement.Center,
       ) {
         Text(
-          text = "Tu lista está vacía",
+          text = "Edita el viaje para añadir destinos y poder preparar el equipaje por ciudad.",
           style = MaterialTheme.typography.bodyLarge,
         )
+      }
+    } else if (!hasItems) {
+      Column(
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(vertical = MOTSpacing.layoutLg),
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Text(text = "Tu lista está vacía", style = MaterialTheme.typography.bodyLarge)
         Text(
-          text = "Añade lo que no quieras olvidar al cambiar de parada: cargadores, medicación, documentos…",
+          text = "Pulsa + para añadir lo que no quieras olvidar al cambiar de parada.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.padding(top = MOTSpacing.componentXs),
@@ -125,30 +84,62 @@ fun TripPackingTab(
     } else {
       LazyColumn(
         contentPadding = PaddingValues(bottom = MOTSpacing.screenContentBottomWithFab),
-        verticalArrangement = Arrangement.spacedBy(MOTSpacing.componentXs),
+        verticalArrangement = Arrangement.spacedBy(MOTSpacing.componentSm),
       ) {
-        items(rows, key = { it.item.id }) { row ->
-          PackingItemRow(
-            label = row.item.label,
-            checked = row.isChecked,
-            onCheckedChange = { onToggleItem(row.item.id, it) },
-          )
+        sections.forEachIndexed { index, section ->
+          item(key = "header-${section.stop.id}") {
+            if (index > 0) {
+              HorizontalDivider(modifier = Modifier.padding(top = MOTSpacing.layoutMd, bottom = MOTSpacing.componentSm))
+            }
+            PackingStopHeader(
+              stopName = section.stop.name,
+              checkedCount = section.checkedCount,
+              totalCount = section.totalCount,
+              onMarkAll = { checked -> onMarkAllForStop(section.stop.id, checked) },
+            )
+          }
+          items(section.rows, key = { "${section.stop.id}-${it.item.id}" }) { row ->
+            PackingItemRow(
+              label = row.item.label,
+              checked = row.isChecked,
+              onCheckedChange = { checked ->
+                onToggleItem(section.stop.id, row.item.id, checked)
+              },
+            )
+          }
         }
       }
     }
   }
+}
 
-  if (showAddStopDialog) {
-    AddLabelDialog(
-      title = "Nueva parada",
-      label = "Ciudad o tramo",
-      confirmLabel = "Añadir",
-      onDismiss = { showAddStopDialog = false },
-      onConfirm = { name ->
-        showAddStopDialog = false
-        onAddStop(name)
-      },
+@Composable
+private fun PackingStopHeader(
+  stopName: String,
+  checkedCount: Int,
+  totalCount: Int,
+  onMarkAll: (Boolean) -> Unit,
+) {
+  Column(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(top = MOTSpacing.layoutMd, bottom = MOTSpacing.componentXs),
+    verticalArrangement = Arrangement.spacedBy(MOTSpacing.componentXs),
+  ) {
+    Text(
+      text = stopName,
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.primary,
     )
+    if (totalCount > 0) {
+      Text(
+        text = "$checkedCount de $totalCount listos",
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      MOTTonalButton(onClick = { onMarkAll(checkedCount < totalCount) }) {
+        Text(if (checkedCount < totalCount) "Marcar todo en $stopName" else "Desmarcar todo en $stopName")
+      }
+    }
   }
 }
 
@@ -224,31 +215,32 @@ private fun AddLabelDialog(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
-private fun TripPackingTabPreview() {
-  val stops = listOf(
-    TripStop("s1", "t1", "Viena", 0),
-    TripStop("s2", "t1", "Salzburgo", 1),
-    TripStop("s3", "t1", "Múnich", 2),
-  )
-  val rows = listOf(
-    PackingRow(
-      item = com.myowntrip.app.domain.model.PackingItem("i1", "t1", "Cargador", 0),
-      isChecked = true,
+private fun TripPackingTabSectionsPreview() {
+  val stop1 = TripStop("s1", "t1", "Viena", 0)
+  val stop2 = TripStop("s2", "t1", "Salzburgo", 1)
+  val item1 = PackingItem("i1", "t1", "Cargador", 0)
+  val item2 = PackingItem("i2", "t1", "Pasaportes", 1)
+  val sections = listOf(
+    PackingSection(
+      stop = stop1,
+      rows = listOf(
+        PackingRow(item1, true),
+        PackingRow(item2, false),
+      ),
     ),
-    PackingRow(
-      item = com.myowntrip.app.domain.model.PackingItem("i2", "t1", "Pasaportes", 1),
-      isChecked = false,
+    PackingSection(
+      stop = stop2,
+      rows = listOf(
+        PackingRow(item1, false),
+        PackingRow(item2, false),
+      ),
     ),
   )
   MyOwnTripTheme {
     TripPackingTab(
-      stops = stops,
-      selectedStopId = "s1",
-      rows = rows,
-      onSelectStop = {},
-      onToggleItem = { _, _ -> },
-      onMarkAll = {},
-      onAddStop = {},
+      sections = sections,
+      onToggleItem = { _, _, _ -> },
+      onMarkAllForStop = { _, _ -> },
     )
   }
 }

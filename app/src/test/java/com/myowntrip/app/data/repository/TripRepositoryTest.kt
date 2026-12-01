@@ -26,7 +26,12 @@ class TripRepositoryTest {
   fun setup() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-    repository = TripRepository(context, db.tripDao(), db.dayDao())
+    val packingRepository = PackingRepository(
+      db.tripStopDao(),
+      db.packingItemDao(),
+      db.packingCheckDao(),
+    )
+    repository = TripRepository(context, db.tripDao(), db.dayDao(), packingRepository)
   }
 
   @After
@@ -38,7 +43,7 @@ class TripRepositoryTest {
   fun createTrip_generatesDays() = runTest {
     val tripId = repository.createTrip(
       name = "Lisbon",
-      destination = "Portugal",
+      stopNames = listOf("Portugal"),
       startDate = LocalDate.of(2026, 6, 1),
       endDate = LocalDate.of(2026, 6, 3),
     )
@@ -54,14 +59,14 @@ class TripRepositoryTest {
   fun updateTrip_resyncsDaysWhenDatesChange() = runTest {
     val tripId = repository.createTrip(
       name = "Lisbon",
-      destination = "Portugal",
+      stopNames = listOf("Portugal"),
       startDate = LocalDate.of(2026, 6, 1),
       endDate = LocalDate.of(2026, 6, 3),
     )
     repository.updateTrip(
       tripId = tripId,
       name = "Lisbon",
-      destination = "Portugal",
+      stopNames = listOf("Portugal"),
       startDate = LocalDate.of(2026, 6, 1),
       endDate = LocalDate.of(2026, 6, 5),
     )

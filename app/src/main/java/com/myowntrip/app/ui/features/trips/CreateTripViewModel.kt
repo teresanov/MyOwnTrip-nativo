@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myowntrip.app.data.repository.TripRepository
 import com.myowntrip.app.domain.cover.DestinationCoverRepository
+import com.myowntrip.app.ui.util.formatTripDestinationDisplay
+import com.myowntrip.app.ui.util.pickCoverDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -17,16 +19,18 @@ import javax.inject.Inject
 
 data class CreateTripUiState(
   val name: String = "",
-  val destination: String = "",
+  val stopNames: List<String> = listOf(""),
   val startDate: LocalDate = LocalDate.now(),
   val endDate: LocalDate = LocalDate.now().plusDays(6),
   val nameError: String? = null,
-  val destinationError: String? = null,
+  val stopsError: String? = null,
   val dateError: String? = null,
   val savedTripId: String? = null,
   val coverPreviewModel: String? = null,
   val isSaving: Boolean = false,
-)
+) {
+  val destinationSummary: String get() = formatTripDestinationDisplay(stopNames)
+}
 
 @HiltViewModel
 class CreateTripViewModel @Inject constructor(
@@ -39,16 +43,43 @@ class CreateTripViewModel @Inject constructor(
 
   fun onNameChange(value: String) = _uiState.update { it.copy(name = value, nameError = null) }
 
-  fun onDestinationChange(value: String) {
-    _uiState.update { it.copy(destination = value, destinationError = null, coverPreviewModel = null) }
+  fun onStopChange(index: Int, value: String) {
+    _uiState.update { state ->
+      val updated = state.stopNames.toMutableList()
+      if (index in updated.indices) {
+        updated[index] = value
+      }
+      state.copy(stopNames = updated, stopsError = null, coverPreviewModel = null)
+    }
+    scheduleCoverPreview()
+  }
+
+  fun addStop() {
+    _uiState.update { it.copy(stopNames = it.stopNames + "", stopsError = null) }
+  }
+
+  fun removeStop(index: Int) {
+    _uiState.update { state ->
+      if (state.stopNames.size <= 1) return@update state
+      val updated = state.stopNames.toMutableList()
+      if (index in updated.indices) {
+        updated.removeAt(index)
+      }
+      state.copy(stopNames = updated, stopsError = null, coverPreviewModel = null)
+    }
+    scheduleCoverPreview()
+  }
+
+  private fun scheduleCoverPreview() {
     coverPreviewJob?.cancel()
     coverPreviewJob = viewModelScope.launch {
       delay(COVER_PREVIEW_DEBOUNCE_MS)
-      val trimmed = value.trim()
-      if (trimmed.isEmpty()) return@launch
-      val preview = destinationCoverRepository.lookupPreviewImage(trimmed)
-      _uiState.update { state ->
-        if (state.destination.trim() == trimmed) state.copy(coverPreviewModel = preview) else state
+      val state = _uiState.value
+      val coverCity = pickCoverDestination(state.stopNames, state.destinationSummary) ?: return@launch
+      val preview = destinationCoverRepository.lookupPreviewImage(coverCity)
+      _uiState.update { current ->
+        val city = pickCoverDestination(current.stopNames, current.destinationSummary)
+        if (city == coverCity) current.copy(coverPreviewModel = preview) else current
       }
     }
   }
@@ -101,8 +132,9 @@ class CreateTripViewModel @Inject constructor(
       _uiState.update { it.copy(nameError = "Obligatorio") }
       valid = false
     }
-    if (state.destination.isBlank()) {
-      _uiState.update { it.copy(destinationError = "Obligatorio") }
+    val stops = state.stopNames.map { it.trim() }.filter { it.isNotEmpty() }
+    if (stops.isEmpty()) {
+      _uiState.update { it.copy(stopsError = "Añade al menos un destino") }
       valid = false
     }
     if (state.endDate.isBefore(state.startDate)) {
@@ -114,17 +146,19 @@ class CreateTripViewModel @Inject constructor(
 
   private suspend fun createTripFromState(): String {
     val state = _uiState.value
-    val destination = state.destination.trim()
+    val stops = state.stopNames.map { it.trim() }.filter { it.isNotEmpty() }
     val id = tripRepository.createTrip(
       name = state.name.trim(),
-      destination = destination,
+      stopNames = stops,
       startDate = state.startDate,
       endDate = state.endDate,
     )
     _uiState.update { it.copy(savedTripId = id) }
     viewModelScope.launch {
       runCatching {
-        destinationCoverRepository.attachCoverToTrip(id, destination)
+        pickCoverDestination(stops, formatTripDestinationDisplay(stops))?.let { city ->
+          destinationCoverRepository.attachCoverToTrip(id, city)
+        }
       }
     }
     return id

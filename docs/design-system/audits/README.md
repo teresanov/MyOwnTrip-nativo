@@ -21,6 +21,7 @@ Los planes y snapshots de sesión (`compose-figma-parity-plan`, `disparity-remed
 
 1. Export → `docs/design-system/variables.json` (`export_figma_variables_json.py`; si el Bridge no responde desde terminal, export MCP + `--input`).
 2. Diff → `python .cursor/skills/myowntrip-ds-audit/scripts/diff-variables-kotlin.py` (**0 drift** en roles mapeados).
-3. Cierre → fila en `parity-log.md` (§ Registro).
+3. Contraste (opcional, tras cambiar `Schemes/*` o Extended) → `python .cursor/skills/myowntrip-ds-audit/scripts/audit_scheme_contrast.py` — pares canónicos WCAG; `outlineVariant` vs `surface` puede marcar fallo esperado (divisores M3).
+4. Cierre → fila en `parity-log.md` (§ Registro).
 
 Inventario largo (opcional): `python scripts/generate_tokens_inventory.py` — no commitear salvo auditoría puntual.

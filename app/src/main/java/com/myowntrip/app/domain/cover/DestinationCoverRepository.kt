@@ -13,4 +13,7 @@ interface DestinationCoverRepository {
 
   /** Rellena portadas faltantes en segundo plano (Home, tras crear viaje). */
   suspend fun ensureCoversForTrips(trips: List<com.myowntrip.app.domain.model.Trip>)
+
+  /** `true` si falta archivo o la ruta guardada no coincide con la caché actual del destino. */
+  fun shouldRefreshCover(trip: com.myowntrip.app.domain.model.Trip, searchCity: String): Boolean
 }

@@ -11,6 +11,7 @@
 ## B. Paridad Kotlin (`composeMaterial3MappingValid`)
 
 - [ ] `python3 .cursor/skills/myowntrip-ds-audit/scripts/diff-variables-kotlin.py` sin drift en roles del tema
+- [ ] Tras tocar color en Figma: `python3 .cursor/skills/myowntrip-ds-audit/scripts/audit_scheme_contrast.py` (opcional; revisar fallos reales vs `outlineVariant`)
 - [ ] `Theme.kt` mapea roles M3 usados en `app/`
 - [ ] `LocalExtendedColors` usa valores Light/Dark del JSON
 - [ ] Sin `AppColors` en `ui/features/`

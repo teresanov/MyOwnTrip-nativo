@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myowntrip.app.ui.components.date.MotDateRangeField
+import com.myowntrip.app.ui.components.trip.TripStopsEditor
 import com.myowntrip.app.ui.theme.MOTButton
 import com.myowntrip.app.ui.theme.MOTIconButton
 import com.myowntrip.app.ui.theme.MOTHorizontalDivider
@@ -103,13 +104,21 @@ fun EditTripScreen(
         modifier = Modifier.fillMaxWidth(),
         enabled = !state.isSaving && !state.isDeleting,
       )
-      OutlinedTextField(
-        value = state.destination,
-        onValueChange = { dirty = true; viewModel.onDestinationChange(it) },
-        label = { Text("Destino") },
-        isError = state.destinationError != null,
-        supportingText = state.destinationError?.let { { Text(it) } },
-        modifier = Modifier.fillMaxWidth(),
+      TripStopsEditor(
+        stops = state.stopNames,
+        onStopChange = { index, value ->
+          dirty = true
+          viewModel.onStopChange(index, value)
+        },
+        onAddStop = {
+          dirty = true
+          viewModel.addStop()
+        },
+        onRemoveStop = { index ->
+          dirty = true
+          viewModel.removeStop(index)
+        },
+        error = state.stopsError,
         enabled = !state.isSaving && !state.isDeleting,
       )
       MotDateRangeField(

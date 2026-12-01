@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myowntrip.app.ui.theme.MOTIcons
 import com.myowntrip.app.ui.theme.MOTOutlinedButton
 import com.myowntrip.app.ui.components.DestinationCoverPreview
+import com.myowntrip.app.ui.components.trip.TripStopsEditor
 import com.myowntrip.app.ui.components.date.MotDateRangeField
 import com.myowntrip.app.ui.theme.MOTButton
 import com.myowntrip.app.ui.theme.MOTIconButton
@@ -103,20 +104,28 @@ fun CreateTripScreen(
         modifier = Modifier.fillMaxWidth(),
         readOnly = tripSaved,
       )
-      OutlinedTextField(
-        value = state.destination,
-        onValueChange = { dirty = true; viewModel.onDestinationChange(it) },
-        label = { Text("Destino") },
-        isError = state.destinationError != null,
-        supportingText = state.destinationError?.let { { Text(it) } },
-        modifier = Modifier.fillMaxWidth(),
-        readOnly = tripSaved,
+      TripStopsEditor(
+        stops = state.stopNames,
+        onStopChange = { index, value ->
+          dirty = true
+          viewModel.onStopChange(index, value)
+        },
+        onAddStop = {
+          dirty = true
+          viewModel.addStop()
+        },
+        onRemoveStop = { index ->
+          dirty = true
+          viewModel.removeStop(index)
+        },
+        error = state.stopsError,
+        enabled = !tripSaved,
       )
-      if (!tripSaved && state.destination.isNotBlank()) {
+      if (!tripSaved && state.destinationSummary.isNotBlank()) {
         DestinationCoverPreview(
           imageModel = state.coverPreviewModel,
-          destination = state.destination,
-          contentDescription = "Vista previa de ${state.destination}",
+          destination = state.destinationSummary,
+          contentDescription = "Vista previa de ${state.destinationSummary}",
           modifier = Modifier
             .fillMaxWidth()
             .height(160.dp)
@@ -276,5 +285,40 @@ private fun CreateTripDocumentsSection(
 private fun CreateTripScreenPreview() {
   MyOwnTripTheme {
     CreateTripDocumentsSection(onImport = {}, onManual = {})
+  }
+}
+
+@Preview(name = "cap 02 · Crear viaje · multidestino", showBackground = true, widthDp = 360, heightDp = 800)
+@Composable
+fun CreateTripMultiStopPreview() {
+  MyOwnTripTheme {
+    Column(
+      modifier = Modifier
+        .padding(MOTSpacing.screenHorizontal)
+        .padding(bottom = MOTSpacing.screenContentBottom),
+      verticalArrangement = Arrangement.spacedBy(MOTSpacing.layoutMd),
+    ) {
+      OutlinedTextField(
+        value = "Ruta Austria y Alemania",
+        onValueChange = {},
+        label = { Text("Nombre del viaje") },
+        modifier = Modifier.fillMaxWidth(),
+      )
+      TripStopsEditor(
+        stops = listOf("Viena", "Salzburgo", "Múnich"),
+        onStopChange = { _, _ -> },
+        onAddStop = {},
+        onRemoveStop = {},
+        error = null,
+        enabled = true,
+      )
+      MotDateRangeField(
+        startDate = LocalDate.now(),
+        endDate = LocalDate.now().plusDays(6),
+        onRangeChange = { _, _ -> },
+        label = "Fechas del viaje",
+        modifier = Modifier.fillMaxWidth(),
+      )
+    }
   }
 }

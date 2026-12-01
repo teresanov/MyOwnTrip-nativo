@@ -268,18 +268,20 @@ Página **`02`** = solo **crear** (`trip_create` · `CreateTripScreen`). Página
 
 | Página | Cap | Node (`phone`) | Composable / estado | Figma DS |
 |--------|-----|----------------|---------------------|----------|
-| **02** | 1 · crear viaje | [261:926](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=261-926) | `CreateTripScreen` reposo | App bar · **Text field** ×2 · **MotDateRangeField** · **Button** / **Button - outline** · portada destino |
+| **02** | 1 · crear viaje | [261:926](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=261-926) | `CreateTripScreen` reposo | App bar · **Text field** nombre · **TripStopsEditor** (Parada 1…n + Añadir destino) · **MotDateRangeField** · documentos · **Button** |
 | **02** | 1b · crear · CTAs | [590:17734](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=590-17734) | Misma pantalla (énfasis Importar / Añadir) | ↑ |
 | **02** | 2 · descartar creación | [590:17422](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=590-17422) | `AlertDialog` descartar (antes de guardar) | **Basic dialog** (icon error) |
 | **02** | 3 · viaje guardado | [590:17467](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=590-17467) | Tras guardar: banner + «Ver viaje» + sección documentos | Card banner + **Button** «Ver viaje» |
-| **03** | 1 · ficha editar | [261:929](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=261-929) | `EditTripScreen` | ↑ campos · **Button** «Guardar cambios» · zona peligro **Button - text** |
+| **03** | 1 · ficha editar | [261:929](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=261-929) | `EditTripScreen` | Mismos destinos multiparada · **Button** «Guardar cambios» · zona peligro **Button - text** |
 | **03** | 2 · descartar cambios | [585:16765](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=585-16765) | Diálogo descartar | **Basic dialog** |
 | **03** | 3 · eliminar viaje | [585:16807](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=585-16807) | Diálogo eliminar | **Basic dialog** |
 | **03** | 4 · acortar fechas | [585:17096](https://www.figma.com/design/Vf2tNMXyKAlJSV53A1v4Is/MyOwnTrip_design-file?node-id=585-17096) | Copy aviso al acortar rango (`willShrinkDays`) | Texto body (sin componente nuevo) |
 
 **MotDateRangeField** (DS): [61340:8809](https://www.figma.com/design/zrGAL4v6MEMc9hzZemU432/MyOwnTrip_nativo---Design-System?node-id=61340-8809).
 
-Previews Compose: `CreateTripScreenPreview` (parcial: sección documentos) · `EditTripFormPreview`. SoT visual completo: caps anteriores + Android Studio preview pantalla entera.
+Previews Compose: `CreateTripMultiStopPreview` · `TripStopsEditorPreview` · `EditTripFormPreview`. SoT visual completo: caps anteriores + Android Studio preview pantalla entera.
+
+**Equipaje:** tab `TripPackingTab` · ruta `?tab=packing` — cap Figma pendiente en **`07`** o subcap detalle (chips = paradas de crear/editar).
 
 ## Diario · Spread `05 · Día · Spread`
 

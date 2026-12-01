@@ -64,7 +64,7 @@ class DebugPastTripsSeeder @Inject constructor(
   private suspend fun seedBarcelonaWeekend() {
     val tripId = tripRepository.createTrip(
       name = BARCELONA_NAME,
-      destination = "Barcelona",
+      stopNames = listOf("Barcelona"),
       startDate = LocalDate.of(2026, 3, 20),
       endDate = LocalDate.of(2026, 3, 22),
     )
@@ -134,7 +134,7 @@ class DebugPastTripsSeeder @Inject constructor(
   private suspend fun seedLisbonApril() {
     val tripId = tripRepository.createTrip(
       name = LISBOA_NAME,
-      destination = "Lisboa",
+      stopNames = listOf("Lisboa"),
       startDate = LocalDate.of(2026, 4, 12),
       endDate = LocalDate.of(2026, 4, 18),
     )

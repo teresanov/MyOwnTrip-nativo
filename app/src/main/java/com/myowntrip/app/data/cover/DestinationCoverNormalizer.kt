@@ -13,6 +13,11 @@ object DestinationCoverNormalizer {
       .replace(Regex("\\p{M}+"), "")
   }
 
-  fun cacheKey(destination: String): String =
-    normalize(destination).replace(Regex("[^a-z0-9]+"), "_").take(64)
+  /** Sufijo de versión al cambiar criterios de búsqueda en Commons (p. ej. filtrar grabados). */
+  private const val CACHE_KEY_VERSION = "v2_photo"
+
+  fun cacheKey(destination: String): String {
+    val slug = normalize(destination).replace(Regex("[^a-z0-9]+"), "_").take(48)
+    return "${CACHE_KEY_VERSION}_$slug"
+  }
 }

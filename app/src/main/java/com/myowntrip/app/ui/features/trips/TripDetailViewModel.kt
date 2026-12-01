@@ -18,10 +18,9 @@ import com.myowntrip.app.domain.model.Expense
 import com.myowntrip.app.domain.model.ItineraryBlock
 import com.myowntrip.app.domain.model.JournalNote
 import com.myowntrip.app.domain.model.JournalPage
-import com.myowntrip.app.domain.model.PackingRow
+import com.myowntrip.app.domain.model.PackingSection
 import com.myowntrip.app.domain.model.Restaurant
 import com.myowntrip.app.domain.model.Trip
-import com.myowntrip.app.domain.model.TripStop
 import com.myowntrip.app.domain.model.WalletEntry
 import com.myowntrip.app.ui.features.journal.spread.AlbumPageUi
 import com.myowntrip.app.ui.features.journal.spread.CaptureTarget
@@ -34,9 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -72,7 +69,6 @@ enum class TripDetailTab(val routeValue: String, val index: Int) {
   }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TripDetailViewModel @Inject constructor(
   savedStateHandle: SavedStateHandle,
@@ -92,8 +88,6 @@ class TripDetailViewModel @Inject constructor(
 
   private val walletLinkDialog = MutableStateFlow(WalletLinkDialogState())
   private val walletFilterPhase = MutableStateFlow(WalletDocumentFilterPhase.Active)
-  private val selectedPackingStopId = MutableStateFlow<String?>(null)
-
   private val tripStops = packingRepository.observeStops(tripId)
 
   private val trip = tripRepository.observeTrip(tripId)
@@ -135,37 +129,16 @@ class TripDetailViewModel @Inject constructor(
     )
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripDetailUiState())
 
-  val packingUiState: StateFlow<PackingUiState> = combine(
-    tripStops,
-    selectedPackingStopId,
-  ) { stops, selected ->
-    selected?.takeIf { id -> stops.any { it.id == id } } ?: stops.firstOrNull()?.id
-  }.flatMapLatest { stopId ->
-    if (stopId == null) {
-      flowOf(PackingUiState())
-    } else {
-      combine(
-        tripStops,
-        packingRepository.observeRows(tripId, stopId),
-      ) { stops, rows ->
-        PackingUiState(stops = stops, selectedStopId = stopId, rows = rows)
-      }
-    }
-  }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PackingUiState())
+  val packingUiState: StateFlow<PackingUiState> = packingRepository
+    .observeSections(tripId)
+    .map { sections -> PackingUiState(sections = sections) }
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PackingUiState())
 
   init {
     viewModelScope.launch {
       trip.collect { t ->
         if (t != null) {
           packingRepository.ensureStopsForTrip(t.id, t.destination)
-        }
-      }
-    }
-    viewModelScope.launch {
-      tripStops.collect { stops ->
-        val current = selectedPackingStopId.value
-        if (current == null || stops.none { it.id == current }) {
-          selectedPackingStopId.value = stops.firstOrNull()?.id
         }
       }
     }
@@ -308,12 +281,7 @@ class TripDetailViewModel @Inject constructor(
     walletLinkDialog.update { it.copy(pendingEntryId = entryId) }
   }
 
-  fun selectPackingStop(stopId: String) {
-    selectedPackingStopId.value = stopId
-  }
-
-  fun togglePackingItem(itemId: String, checked: Boolean) {
-    val stopId = packingUiState.value.selectedStopId ?: return
+  fun togglePackingItem(stopId: String, itemId: String, checked: Boolean) {
     viewModelScope.launch {
       packingRepository.setChecked(stopId, itemId, checked)
     }
@@ -325,15 +293,7 @@ class TripDetailViewModel @Inject constructor(
     }
   }
 
-  fun addTripStop(name: String) {
-    viewModelScope.launch {
-      val stopId = packingRepository.insertStop(tripId, name)
-      selectedPackingStopId.value = stopId
-    }
-  }
-
-  fun setAllPackingChecked(checked: Boolean) {
-    val stopId = packingUiState.value.selectedStopId ?: return
+  fun setAllPackingCheckedForStop(stopId: String, checked: Boolean) {
     viewModelScope.launch {
       packingRepository.setAllCheckedForStop(stopId, tripId, checked)
     }
@@ -366,7 +326,5 @@ class TripDetailViewModel @Inject constructor(
 }
 
 data class PackingUiState(
-  val stops: List<TripStop> = emptyList(),
-  val selectedStopId: String? = null,
-  val rows: List<PackingRow> = emptyList(),
+  val sections: List<PackingSection> = emptyList(),
 )

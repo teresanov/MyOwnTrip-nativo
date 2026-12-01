@@ -279,13 +279,9 @@ fun TripDetailScreen(
           onExpenseClick = onExpenseClick,
         )
         packingTabIndex -> TripPackingTab(
-          stops = packingState.stops,
-          selectedStopId = packingState.selectedStopId,
-          rows = packingState.rows,
-          onSelectStop = viewModel::selectPackingStop,
+          sections = packingState.sections,
           onToggleItem = viewModel::togglePackingItem,
-          onMarkAll = viewModel::setAllPackingChecked,
-          onAddStop = viewModel::addTripStop,
+          onMarkAllForStop = viewModel::setAllPackingCheckedForStop,
         )
         TripDetailTab.Restaurants.index -> RestaurantsTab(
           restaurants = state.restaurants,

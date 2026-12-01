@@ -8,14 +8,19 @@ import com.myowntrip.app.data.local.toEntity
 import com.myowntrip.app.domain.model.PackingCheck
 import com.myowntrip.app.domain.model.PackingItem
 import com.myowntrip.app.domain.model.PackingRow
+import com.myowntrip.app.domain.model.PackingSection
 import com.myowntrip.app.domain.model.TripStop
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class PackingRepository @Inject constructor(
   private val tripStopDao: TripStopDao,
@@ -27,6 +32,18 @@ class PackingRepository @Inject constructor(
 
   fun observeItems(tripId: String): Flow<List<PackingItem>> =
     packingItemDao.observeByTrip(tripId).map { list -> list.map { it.toDomain() } }
+
+  fun observeSections(tripId: String): Flow<List<PackingSection>> =
+    observeStops(tripId).flatMapLatest { stops ->
+      if (stops.isEmpty()) {
+        flowOf(emptyList())
+      } else {
+        val sectionFlows = stops.map { stop ->
+          observeRows(tripId, stop.id).map { rows -> PackingSection(stop = stop, rows = rows) }
+        }
+        combine(sectionFlows) { sections -> sections.toList() }
+      }
+    }
 
   fun observeRows(tripId: String, tripStopId: String): Flow<List<PackingRow>> =
     combine(
@@ -42,17 +59,35 @@ class PackingRepository @Inject constructor(
       }
     }
 
+  suspend fun getStops(tripId: String): List<TripStop> =
+    tripStopDao.getByTrip(tripId).map { it.toDomain() }
+
   suspend fun ensureStopsForTrip(tripId: String, primaryDestination: String) {
     if (tripStopDao.countForTrip(tripId) == 0) {
       insertStop(tripId, primaryDestination.trim().ifBlank { "Destino" }, sortOrder = 0)
     }
   }
 
-  suspend fun syncSingleStopName(tripId: String, destination: String) {
-    val stops = tripStopDao.getByTrip(tripId)
-    if (stops.size == 1) {
-      val only = stops.first()
-      tripStopDao.insert(only.copy(name = destination.trim().ifBlank { only.name }))
+  /**
+   * Alinea paradas con la lista del formulario crear/editar viaje.
+   * Conserva ids por posición para no perder marcas de equipaje.
+   */
+  suspend fun syncStops(tripId: String, stopNames: List<String>) {
+    val trimmed = stopNames.map { it.trim() }.filter { it.isNotEmpty() }
+    require(trimmed.isNotEmpty())
+    val existing = tripStopDao.getByTrip(tripId).sortedBy { it.sortOrder }
+    trimmed.forEachIndexed { index, name ->
+      if (index < existing.size) {
+        val stop = existing[index]
+        if (stop.name != name || stop.sortOrder != index) {
+          tripStopDao.insert(stop.copy(name = name, sortOrder = index))
+        }
+      } else {
+        insertStop(tripId, name, sortOrder = index)
+      }
+    }
+    if (existing.size > trimmed.size) {
+      existing.drop(trimmed.size).forEach { tripStopDao.deleteById(it.id) }
     }
   }
 

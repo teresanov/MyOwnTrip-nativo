@@ -22,8 +22,10 @@ Script: [`scripts/export_figma_variables_json.py`](../../scripts/export_figma_va
 | 2 | Desktop Bridge conectado en ese archivo. |
 | 3 | `python scripts/export_figma_variables_json.py` |
 | 4 | Alternativa: `python scripts/export_figma_variables_json.py --input resultado-mcp.json` |
-| 5 | Tras `Schemes/*` / Extended: alinear `designsystem/.../Color.kt` si hay drift. State Layers → solo Figma. |
-| 6 | [parity-log.md](parity-log.md) si cierra una tanda de tokens. |
+| 5 | `python .cursor/skills/myowntrip-ds-audit/scripts/diff-variables-kotlin.py` (**0 drift**). |
+| 6 | Opcional: `python .cursor/skills/myowntrip-ds-audit/scripts/audit_scheme_contrast.py` (WCAG sobre `Schemes/*`). |
+| 7 | Tras `Schemes/*` / Extended: alinear `designsystem/.../Color.kt` si hay drift. State Layers → solo Figma. |
+| 8 | [parity-log.md](parity-log.md) si cierra una tanda de tokens. |
 
 **No** usar Material Theme Builder como bucle principal de color: re-harmoniza `primary` a azul (`#276389`) y Dark a celeste (`#98CCF9`). MTB solo para exploración inicial o neutros; **bloquear ocre** `tertiary` `#825513` si generas.
 

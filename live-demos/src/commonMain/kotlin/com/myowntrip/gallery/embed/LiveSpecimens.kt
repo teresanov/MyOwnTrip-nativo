@@ -168,6 +168,7 @@ fun LiveSpecimen(
         "date-time-pickers/anatomy" -> DatePickersAnatomy()
         "patterns/delete-archive" -> DeleteArchivePattern(props)
         "patterns/pick-dates" -> PickDatesPattern(props)
+        "patterns/trip-stops" -> TripStopsPattern(props)
         "patterns/pick-from-list" -> PickFromListPattern(props)
         "patterns/add-from-fab" -> AddFromFabPattern(props)
         // Cualquier specimen del catálogo (button/sizes, icon-button/round…) se puede incrustar por su id.
